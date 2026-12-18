@@ -114,7 +114,7 @@ const dias = (d) => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
 const dataBR = (d) => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
 const km = (v) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const desconto = (p) => (NIVEIS.find(([min]) => p >= min) || [0, 0])[1];
-const fone = (w) => { const d = String(w || ""); return d.length >= 10 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
+const fone = (w) => { let d = String(w || ""); if (d.length >= 12 && d.startsWith("55")) d = d.slice(2); return d.length >= 10 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
 const waLink = (w, nome) => {
   const n = String(w || ""); const num = n.startsWith("55") && n.length > 11 ? n : "55" + n;
   const msg = `Oi, ${String(nome || "").split(" ")[0]}! Aqui é o Victor, da EVOX Running Club. Como estão os treinos da planilha Do zero aos 5 km?`;
