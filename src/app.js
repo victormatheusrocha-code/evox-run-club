@@ -23,16 +23,16 @@ const mock = {
   estado(a) {
     const treinos = a.treinos;
     const aprov = a.posts.filter((p) => p.status === "aprovado").length;
-    return { nome: a.nome, codigo: a.codigo, treinos, posts: a.posts, pontos: treinos.length * 10 + aprov * 20 };
+    const km = a.km || {};
+    return { nome: a.nome, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: treinos.length * 10 + aprov * 20 };
   },
   async rpc(fn, p) {
     await new Promise((r) => setTimeout(r, 150));
     if (fn === "c5k_cadastrar") {
       const token = crypto.randomUUID();
-      const codigo = Math.random().toString(36).slice(2, 8).toUpperCase();
-      this.db.atletas.push({ token, codigo, nome: p.p_nome, whatsapp: p.p_whatsapp, treinos: [], posts: [] });
+            this.db.atletas.push({ token, nome: p.p_nome, whatsapp: p.p_whatsapp, treinos: [], posts: [] });
       this.salvar();
-      return { token, codigo };
+      return { token };
     }
     if (fn === "c5k_entrar") {
       const a = [...this.db.atletas].reverse().find((x) => x.whatsapp === p.p_whatsapp);
@@ -44,7 +44,8 @@ const mock = {
     if (fn === "c5k_estado") return this.estado(a);
     if (fn === "c5k_marcar_treino") {
       a.treinos = a.treinos.filter((t) => t !== p.p_treino);
-      if (p.p_feito) a.treinos.push(p.p_treino);
+      a.km = a.km || {}; delete a.km[p.p_treino];
+      if (p.p_feito) { a.treinos.push(p.p_treino); if (p.p_km) a.km[p.p_treino] = p.p_km; }
       this.salvar(); return this.estado(a);
     }
     if (fn === "c5k_enviar_post") {
@@ -214,6 +215,7 @@ function renderPainel() {
   $("#progTxt").textContent = `${n} de ${TREINOS.length} treinos`;
   $("#progPct").textContent = pct + "%";
   $("#stTreinos").textContent = n;
+  $("#stKm").textContent = fmtKm(estado.km_total);
   $("#stPontos").textContent = estado.pontos || 0;
   $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";
   renderNiveis($("#niveisPainel"), estado.pontos || 0);
@@ -240,6 +242,9 @@ function renderPainel() {
   $("#listaPosts").innerHTML = posts.map((p) => `<li><span>${esc(p.url)}</span><span class="st ${esc(p.status)}">${esc(p.status)}</span></li>`).join("");
 }
 
+function fmtKm(v) { const n = Number(v) || 0; return n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }); }
+function kmPrevisto(id) { const m = id.match(/^s(\d)-sab$/); return m ? KM_SAB[+m[1] - 1] : null; }
+
 function abrirTreino(id) {
   const t = TREINOS.find((x) => x.id === id);
   const feito = (estado.treinos || []).includes(id);
@@ -254,6 +259,11 @@ function abrirTreino(id) {
         <div class="etapa principal"><b>Parte principal</b>${esc(t.principal)}</div>
         <div class="etapa"><b>Desaquecimento</b>${esc(t.desaquecimento)}</div>
         <div class="objetivo"><b>Objetivo:</b> ${esc(t.objetivo)}<br><b>Esforço:</b> ${esc(t.pse)}</div>
+        ${feito
+          ? (estado.km && estado.km[id] ? `<p class="lead" style="margin-top:12px;font-size:14px">Distância registrada: <b class="verde">${fmtKm(estado.km[id])} km</b></p>` : "")
+          : `<div class="km-campo"><label for="kmFeito">Quantos km você fez? (opcional)</label>
+             <input class="inp" id="kmFeito" inputmode="decimal" placeholder="Ex.: 3,5" value="${kmPrevisto(id) ? fmtKm(kmPrevisto(id)) : ""}">
+             <small>${kmPrevisto(id) ? "Já preenchemos a distância prevista, com aquecimento e desaquecimento. Ajuste se fez diferente." : "Veja no relógio ou no app (Strava, por exemplo), contando caminhada e corrida."}</small></div>`}
         <div class="acoes">
           ${feito
             ? `<button class="btn btn-verde" data-acao="card" data-treino="${id}">Gerar card para o story</button>
@@ -269,7 +279,15 @@ async function marcar(id, feito) {
   const btn = $(`[data-acao="${feito ? "marcar" : "desmarcar"}"]`);
   if (btn) btn.disabled = true;
   try {
-    estado = await rpc("c5k_marcar_treino", { p_token: token, p_treino: id, p_feito: feito });
+    let km = null;
+    if (feito && $("#kmFeito")) {
+      const txt = $("#kmFeito").value.trim().replace(",", ".");
+      if (txt) {
+        km = Number(txt);
+        if (!(km > 0 && km <= 50)) { toast("Distância inválida. Use km, por exemplo 3,5."); if (btn) btn.disabled = false; return; }
+      }
+    }
+    estado = await rpc("c5k_marcar_treino", { p_token: token, p_treino: id, p_feito: feito, p_km: km });
     renderPainel();
     if (feito) { toast("+10 pontos! 🔥"); abrirTreino(id); }
     else fecharModal();

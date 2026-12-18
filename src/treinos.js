@@ -56,6 +56,7 @@ const SEMANAS = [
 ];
 
 // Lista plana com ids estáveis: s1-ter, s1-qui, s1-sab ...
+const KM_SAB = [3.2, 3.3, 3.6, 3.8, 4.4, 4.5, 4.8, 5.8];
 const TREINOS = [];
 SEMANAS.forEach((s, i) => {
   ["ter", "qui", "sab"].forEach((d) => {
