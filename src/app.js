@@ -4,7 +4,7 @@
 // ===== Config =====
 const SB_URL = "https://lgamthsyoapyijgeshkh.supabase.co";
 const SB_KEY = "sb_publishable_8zcSQOpRKJDpXRv_7f-06w_2vsByu2Z";
-const CLUBE_STRAVA = ""; // link do clube EVOX no Strava, quando existir
+const CLUBE_STRAVA = "https://www.strava.com/clubs/evox-running-club"; // link do clube EVOX no Strava, quando existir
 const TOKEN_KEY = "evox5k_token";
 
 const $ = (s, r = document) => r.querySelector(s);
