@@ -154,3 +154,5 @@ footer p{margin-bottom:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--verde);color:#000;font-weight:800;padding:12px 18px;border-radius:999px;z-index:80;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .carregando{opacity:.6;pointer-events:none}
 .codigo{font-family:"Archivo Black",sans-serif;font-size:28px;letter-spacing:.2em;color:var(--verde)}
+
+.ja-cad{margin-top:14px;font-size:14px;color:#a7a7a7}.link-ja{background:none;border:0;padding:0;color:var(--verde);font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}

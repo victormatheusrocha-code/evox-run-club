@@ -35,8 +35,8 @@ const mock = {
       return { token, codigo };
     }
     if (fn === "c5k_entrar") {
-      const a = this.db.atletas.find((x) => x.whatsapp === p.p_whatsapp && x.codigo === p.p_codigo);
-      if (!a) throw new Error("WhatsApp ou código não conferem.");
+      const a = [...this.db.atletas].reverse().find((x) => x.whatsapp === p.p_whatsapp);
+      if (!a) throw new Error("Não achamos cadastro com esse WhatsApp.");
       return a.token;
     }
     const a = this.achar(p.p_token);
@@ -166,21 +166,29 @@ async function finalizar() {
       p_aceite_saude: $("#tSaude").checked,
     });
     token = r.token; localStorage.setItem(TOKEN_KEY, token);
-    $("#codigoNovo").textContent = r.codigo;
     passo(5);
   } catch (err) {
     $("#erro4").textContent = err.message || "Não foi possível concluir. Tente de novo.";
   } finally { btn.disabled = false; btn.textContent = "Liberar meus treinos"; }
 }
 
+// Se o WhatsApp já tem cadastro, entra direto (não repete questionário)
+async function continuar1() {
+  const w = soDigitos($("#fWhats").value);
+  try {
+    const t = await rpc("c5k_entrar", { p_whatsapp: w });
+    if (t) { token = t; localStorage.setItem(TOKEN_KEY, token); toast("Você já tem cadastro. Bem-vindo de volta!"); await abrirPainel(); return; }
+  } catch (err) { /* sem cadastro: segue o questionário */ }
+  renderParq(); passo(2);
+}
+
 // ===== Login =====
 async function fazerLogin() {
   const w = soDigitos($("#eWhats").value);
-  const c = $("#eCod").value.trim().toUpperCase();
-  if (w.length < 10 || c.length !== 6) { $("#erroEntrar").textContent = "Preencha o WhatsApp e o código de 6 caracteres."; return; }
+  if (w.length < 10) { $("#erroEntrar").textContent = "Digite o WhatsApp com DDD."; return; }
   try {
-    const t = await rpc("c5k_entrar", { p_whatsapp: w, p_codigo: c });
-    if (!t) throw new Error("WhatsApp ou código não conferem.");
+    const t = await rpc("c5k_entrar", { p_whatsapp: w });
+    if (!t) throw new Error("Não achamos cadastro com esse WhatsApp.");
     token = t; localStorage.setItem(TOKEN_KEY, token);
     await abrirPainel();
   } catch (err) { $("#erroEntrar").textContent = err.message; }
@@ -208,7 +216,6 @@ function renderPainel() {
   $("#stTreinos").textContent = n;
   $("#stPontos").textContent = estado.pontos || 0;
   $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";
-  $("#meuCodigo").textContent = estado.codigo || "——";
   renderNiveis($("#niveisPainel"), estado.pontos || 0);
 
   $("#calendario").innerHTML = SEMANAS.map((s, i) => {
@@ -350,13 +357,13 @@ document.addEventListener("click", (ev) => {
     case "entrar": mostrar("telaEntrar"); break;
     case "voltar-landing": mostrar("telaLanding"); break;
     case "passo1": passo(1); break;
-    case "passo2": { const e = validar1(); $("#erro1").textContent = e; if (!e) { renderParq(); passo(2); } break; }
+    case "passo2": { const e = validar1(); $("#erro1").textContent = e; if (!e) continuar1(); break; }
     case "passo3": { const e = validar2(); $("#erro2").textContent = e; if (!e) passo(3); break; }
     case "passo4": { const e = validar3(); $("#erro3").textContent = e; if (!e) passo(4); break; }
     case "finalizar": finalizar(); break;
     case "ir-painel": abrirPainel(); break;
     case "fazer-login": fazerLogin(); break;
-    case "sair": if (confirm("Sair deste celular? Para voltar, use seu WhatsApp e o código de acesso.")) { localStorage.removeItem(TOKEN_KEY); token = null; estado = null; mostrar("telaLanding"); } break;
+    case "sair": if (confirm("Sair deste celular? Para voltar, é só digitar seu WhatsApp.")) { localStorage.removeItem(TOKEN_KEY); token = null; estado = null; mostrar("telaLanding"); } break;
     case "marcar": marcar(el.dataset.treino, true); break;
     case "desmarcar": marcar(el.dataset.treino, false); break;
     case "card": gerarCard(el.dataset.treino); break;
