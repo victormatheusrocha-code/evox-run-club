@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Do zero aos 5 km · EVOX Running Club</title>
+<meta name="description" content="Planilha gratuita de 8 semanas para sair do zero e correr 5 km sem caminhar. Por Victor Rocha, EVOX Running Club.">
+<meta property="og:title" content="Do zero aos 5 km · EVOX Running Club">
+<meta property="og:description" content="8 semanas, 3 treinos por semana, grátis. Corra seus primeiros 5 km sem caminhar.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ctext x='32' y='42' font-family='Arial Black' font-size='34' text-anchor='middle' fill='%23fff'%3EE%3C/text%3E%3Crect x='18' y='48' width='28' height='4' fill='%23c7ef08'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Michroma&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topo">
+  <div class="wrap">
+    <a class="logo" href="#" data-acao="inicio" aria-label="EVOX Running Club">
+      <span class="l1">EVOX</span>
+      <span class="l2">RUNNING CLUB.</span>
+    </a>
+    <div class="topo-acoes">
+      <button class="btn btn-borda btn-peq hidden" id="btnEntrar" data-acao="entrar">Já tenho cadastro</button>
+      <button class="btn btn-escuro btn-peq hidden" id="btnSair" data-acao="sair">Sair</button>
+    </div>
+  </div>
+</header>
+
+<!-- ========== LANDING ========== -->
+<main id="telaLanding">
+  <section class="hero">
+    <svg class="pista" viewBox="0 0 200 200" aria-hidden="true">
+      <g fill="none" stroke="#c7ef08" stroke-width="1.6">
+        <circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="72"/>
+        <circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="48"/><circle cx="100" cy="100" r="36"/>
+      </g>
+    </svg>
+    <div class="wrap">
+      <div class="tag eu">Planilha gratuita</div>
+      <h1 class="imp">Do zero aos <span>5 km.</span></h1>
+      <p class="sub">8 semanas para você correr seus primeiros 5 km sem caminhar.</p>
+      <div class="chips">
+        <span class="chip">8 semanas</span><span class="chip">3 treinos por semana</span>
+        <span class="chip">25 a 45 min por treino</span><span class="chip">Rua, parque ou esteira</span>
+      </div>
+      <button class="btn btn-verde" data-acao="comecar">Quero começar →</button>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Como funciona</h2>
+      <p class="lead">Cada dia tem uma função, e cada treino continua o mesmo dia da semana anterior. O corpo se adapta aos poucos.</p>
+      <div class="grid3">
+        <div class="card"><div class="num">TER</div><h3>Corrida leve em trechos</h3><p>Corrida leve intercalada com caminhada. Por tempo.</p></div>
+        <div class="card"><div class="num">QUI</div><h3>Corrida forte (tiros)</h3><p>30 segundos mais rápido, com recuperação. Por tempo.</p></div>
+        <div class="card"><div class="num">SÁB</div><h3>Corrida leve por distância</h3><p>Trechos cada vez maiores, até os 5 km.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Treine e ganhe <span class="verde">desconto.</span></h2>
+      <p class="lead">Cada treino concluído vale <b>10 pontos</b>. Cada post do seu treino marcando <b>@rocha.victor</b> vale <b>20 pontos</b>. Os pontos viram desconto no primeiro mês da assessoria EVOX Running Club.</p>
+      <div class="niveis" id="niveisLanding"></div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Quem assina</h2>
+      <p class="lead">Victor Rocha, profissional de Educação Física (CREF 034359-5/PR), triatleta há 15 anos e treinador da EVOX Running Club, em São José dos Pinhais (PR).</p>
+      <button class="btn btn-verde" data-acao="comecar">Começar agora, é grátis →</button>
+    </div>
+  </section>
+</main>
+
+<!-- ========== CADASTRO (wizard) ========== -->
+<main id="telaCadastro" class="hidden">
+  <div class="wrap wizard">
+    <div class="passos" id="passos"><i></i><i></i><i></i><i></i></div>
+
+    <!-- passo 1 -->
+    <div class="passo" data-passo="1">
+      <div class="tag eu">Passo 1 de 4</div>
+      <h2 class="tit imp">Seus dados</h2>
+      <div class="campo"><label for="fNome">Nome completo</label><input class="inp" id="fNome" autocomplete="name" maxlength="100"></div>
+      <div class="campo"><label for="fWhats">WhatsApp com DDD</label><input class="inp" id="fWhats" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" maxlength="20"></div>
+      <div class="campo"><label for="fInsta">Seu @ no Instagram</label><input class="inp" id="fInsta" placeholder="@seuperfil" autocapitalize="off" maxlength="40"></div>
+      <div class="card" style="margin:8px 0 12px">
+        <h3>Siga @rocha.victor</h3>
+        <p style="margin-bottom:12px">É por lá que saem as dicas, os desafios e a validação dos seus pontos.</p>
+        <a class="btn btn-verde btn-peq" href="https://www.instagram.com/rocha.victor/" target="_blank" rel="noopener">Abrir o Instagram →</a>
+      </div>
+      <label class="check"><input type="checkbox" id="fSegue"><span>Já estou seguindo @rocha.victor</span></label>
+      <div class="erro" id="erro1"></div>
+      <div class="nav-wiz"><button class="btn btn-escuro" data-acao="voltar-landing">Voltar</button><button class="btn btn-verde" data-acao="passo2">Continuar</button></div>
+    </div>
+
+    <!-- passo 2 -->
+    <div class="passo hidden" data-passo="2">
+      <div class="tag eu">Passo 2 de 4</div>
+      <h2 class="tit imp">Questionário de saúde (PAR-Q)</h2>
+      <p class="lead">7 perguntas rápidas para saber se é seguro começar. Responda com sinceridade.</p>
+      <div id="parqLista"></div>
+      <div class="alerta hidden" id="parqAlerta"><b>Atenção:</b> como você respondeu "sim" a pelo menos uma pergunta, procure um médico antes de começar. Você poderá seguir com o cadastro se declarar, no passo 4, que tem liberação médica.</div>
+      <div class="erro" id="erro2"></div>
+      <div class="nav-wiz"><button class="btn btn-escuro" data-acao="passo1">Voltar</button><button class="btn btn-verde" data-acao="passo3">Continuar</button></div>
+    </div>
+
+    <!-- passo 3 -->
+    <div class="passo hidden" data-passo="3">
+      <div class="tag eu">Passo 3 de 4</div>
+      <h2 class="tit imp">Um pouco sobre você</h2>
+      <div class="campo"><label for="aIdade">Idade</label><input class="inp" id="aIdade" type="number" min="14" max="90" inputmode="numeric"></div>
+      <div class="campo"><label for="aAtiv">Hoje você pratica alguma atividade física?</label>
+        <select class="inp" id="aAtiv"><option value="">Selecione</option><option>Não pratico</option><option>Sim, 1 a 2 vezes por semana</option><option>Sim, 3 ou mais vezes por semana</option></select></div>
+      <div class="campo"><label for="aDor">Sente alguma dor ou tem alguma lesão hoje?</label><input class="inp" id="aDor" placeholder="Ex.: dor no joelho direito. Se não, deixe em branco." maxlength="300"></div>
+      <div class="campo"><label for="aMed">Usa algum remédio de uso contínuo?</label><input class="inp" id="aMed" placeholder="Se não, deixe em branco." maxlength="300"></div>
+      <div class="campo"><label for="aObj">Qual é o seu objetivo com a corrida?</label><input class="inp" id="aObj" placeholder="Ex.: saúde, emagrecer, correr uma prova" maxlength="300"></div>
+      <div class="erro" id="erro3"></div>
+      <div class="nav-wiz"><button class="btn btn-escuro" data-acao="passo2">Voltar</button><button class="btn btn-verde" data-acao="passo4">Continuar</button></div>
+    </div>
+
+    <!-- passo 4 -->
+    <div class="passo hidden" data-passo="4">
+      <div class="tag eu">Passo 4 de 4</div>
+      <h2 class="tit imp">Termos</h2>
+      <div class="termo">
+        <p><b>Termo de responsabilidade.</b> Declaro que participo da planilha "Do zero aos 5 km" por vontade própria, que as informações que forneci são verdadeiras e que estou ciente de que a prática de atividade física envolve riscos. Comprometo-me a interromper o treino e procurar um médico se sentir dor no peito, tontura, falta de ar fora do normal ou qualquer mal-estar.</p>
+        <p>Esta planilha é um material educativo gratuito e não substitui avaliação médica nem acompanhamento individual.</p>
+        <p><b>Dados pessoais (LGPD).</b> Seus dados são tratados pela V2 Musculação e Fitness Ltda (CNPJ 61.016.172/0001-48) para liberar e acompanhar sua planilha, calcular seus pontos e entrar em contato pelo WhatsApp sobre a planilha e a assessoria. As respostas de saúde são dados sensíveis: ficam guardadas de forma restrita e são usadas apenas para a segurança do seu treino. Você pode pedir a exclusão dos seus dados a qualquer momento pelo Instagram @rocha.victor.</p>
+        <p>Responsável técnico: Victor Rocha, CREF 034359-5/PR.</p>
+      </div>
+      <label class="check hidden" id="boxLiberacao"><input type="checkbox" id="tLiberacao"><span>Declaro que tenho <b>liberação médica</b> para iniciar atividade física.</span></label>
+      <label class="check"><input type="checkbox" id="tTermo"><span>Li e aceito o termo de responsabilidade.</span></label>
+      <label class="check"><input type="checkbox" id="tSaude"><span>Autorizo o uso das minhas respostas de saúde para a segurança do meu treino, conforme acima.</span></label>
+      <div class="erro" id="erro4"></div>
+      <div class="nav-wiz"><button class="btn btn-escuro" data-acao="passo3">Voltar</button><button class="btn btn-verde" data-acao="finalizar" id="btnFinalizar">Liberar meus treinos</button></div>
+    </div>
+
+    <!-- sucesso -->
+    <div class="passo hidden" data-passo="5">
+      <div class="tag eu">Tudo pronto</div>
+      <h2 class="tit imp">Treinos <span class="verde">liberados.</span></h2>
+      <p class="lead">Guarde seu código de acesso. Com ele e seu WhatsApp, você entra de qualquer celular.</p>
+      <div class="card" style="text-align:center;margin-bottom:18px"><div class="codigo" id="codigoNovo">——</div></div>
+      <button class="btn btn-verde btn-bloco" data-acao="ir-painel">Ver minha planilha →</button>
+    </div>
+  </div>
+</main>
+
+<!-- ========== ENTRAR ========== -->
+<main id="telaEntrar" class="hidden">
+  <div class="wrap wizard">
+    <h2 class="tit imp">Entrar</h2>
+    <p class="lead">Use o WhatsApp do cadastro e o código de acesso que apareceu quando você se cadastrou.</p>
+    <div class="campo"><label for="eWhats">WhatsApp com DDD</label><input class="inp" id="eWhats" inputmode="tel" placeholder="(41) 99999-9999"></div>
+    <div class="campo"><label for="eCod">Código de acesso</label><input class="inp" id="eCod" autocapitalize="characters" maxlength="6" placeholder="Ex.: K7P2QX"></div>
+    <div class="erro" id="erroEntrar"></div>
+    <div class="nav-wiz"><button class="btn btn-escuro" data-acao="voltar-landing">Voltar</button><button class="btn btn-verde" data-acao="fazer-login">Entrar</button></div>
+    <p class="lead" style="margin-top:18px;font-size:13px">Perdeu o código? Mande uma mensagem para @rocha.victor no Instagram.</p>
+  </div>
+</main>
+
+<!-- ========== PAINEL ========== -->
+<main id="telaPainel" class="hidden">
+  <div class="wrap painel-topo">
+    <div class="tag eu">Do zero aos 5 km</div>
+    <h1 class="ola imp" id="ola">Bora, atleta.</h1>
+    <div class="prog"><b id="progBarra" style="width:0%"></b></div>
+    <div class="prog-txt"><span id="progTxt">0 de 24 treinos</span><span id="progPct">0%</span></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="stTreinos">0</div><div class="r">treinos feitos</div></div>
+      <div class="stat"><div class="v verde" id="stPontos">0</div><div class="r">pontos</div></div>
+      <div class="stat"><div class="v" id="stDesc">0%</div><div class="r">de desconto</div></div>
+    </div>
+  </div>
+
+  <section class="bloco" style="border-top:0">
+    <div class="wrap">
+      <h2 class="tit imp">Sua planilha</h2>
+      <p class="lead">Toque em um treino para ver o passo a passo e marcar como feito.</p>
+      <div id="calendario"></div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Treino extra: fortalecimento</h2>
+      <p class="lead">15 minutos, só com o peso do corpo, 1 ou 2 vezes por semana em dias sem corrida. Semanas 1 e 2: 2 séries. A partir da semana 3: 3 séries. Descanse 30 segundos entre as séries.</p>
+      <div class="card" style="padding:6px 14px"><table class="tab" id="tabForca"></table></div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Ganhe pontos</h2>
+      <p class="lead">Treino concluído: <b>+10</b>. Post do seu treino marcando <b>@rocha.victor</b>: <b>+20</b> depois da aprovação. Use o card pronto que aparece ao concluir cada treino.</p>
+      <div class="niveis" id="niveisPainel"></div>
+      <div class="campo"><label for="pUrl">Link do seu post ou story</label><input class="inp" id="pUrl" placeholder="https://www.instagram.com/p/..." inputmode="url"></div>
+      <button class="btn btn-verde" data-acao="enviar-post">Enviar para aprovação</button>
+      <div class="erro" id="erroPost"></div>
+      <ul class="lista-posts" id="listaPosts"></ul>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Antes de começar</h2>
+      <div class="grid3" style="margin-bottom:18px">
+        <div class="card"><h3>Calçado e roupa</h3><p>Use um calçado confortável que você já tenha. Não precisa comprar tênis novo. Roupa leve.</p></div>
+        <div class="card"><h3>Onde treinar</h3><p>Rua, parque, pista ou esteira. Escolha um lugar seguro, iluminado e com pouco trânsito.</p></div>
+        <div class="card"><h3>Alimentação</h3><p>Evite refeição grande nas 2 horas antes. Com fome, um lanche leve, como uma banana, até 1 hora antes.</p></div>
+        <div class="card"><h3>Hidratação</h3><p>Beba água ao longo do dia. Em dias quentes, leve uma garrafa. Até 1 hora de treino, só água basta.</p></div>
+        <div class="card"><h3>Quando parar</h3><p>Dor no peito, tontura ou falta de ar fora do normal: pare e procure um médico.</p></div>
+        <div class="card"><h3>Não completou?</h3><p>Repita a semana antes de avançar. Se nos 4 km da semana 7 seu ritmo passar de 7min30 por km, repita a semana 7.</p></div>
+      </div>
+      <div class="card" style="padding:6px 14px">
+        <table class="tab">
+          <tr><th>PSE</th><th>Ritmo</th><th>Como você se sente</th></tr>
+          <tr><td><span class="pse-b" style="background:#6b6b66">1–2</span></td><td>Caminhada</td><td>Muito fácil, respiração normal</td></tr>
+          <tr><td><span class="pse-b" style="background:#c7ef08">3–4</span></td><td>Corrida leve</td><td>Dá para conversar ou cantar uma música</td></tr>
+          <tr><td><span class="pse-b" style="background:#f2d43a">5</span></td><td>Corrida moderada</td><td>Dá para falar, mas não para cantar</td></tr>
+          <tr><td><span class="pse-b" style="background:#ff9a3c">6–7</span></td><td>Corrida forte (tiros)</td><td>Só dá para falar frases curtas</td></tr>
+          <tr><td><span class="pse-b" style="background:#ff5a3c">8–10</span></td><td>Máximo</td><td>Não usamos nesta planilha</td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <h2 class="tit imp">Strava</h2>
+      <div class="grid3">
+        <div class="card"><h3>Clube EVOX no Strava</h3><p style="margin-bottom:12px">Treine junto com a comunidade e apareça no ranking semanal do clube.</p><a class="btn btn-borda btn-peq" id="linkClube" href="#" target="_blank" rel="noopener">Em breve</a></div>
+        <div class="card"><h3>Sincronizar com o Strava</h3><p style="margin-bottom:12px">Seus treinos vão marcar sozinhos quando você registrar a corrida no Strava.</p><span class="chip">Em breve</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco">
+    <div class="wrap">
+      <div class="cta">
+        <h2 class="imp">Libere mais treinos.</h2>
+        <p>Depois dos 5 km, vem o próximo objetivo. Na assessoria EVOX Running Club, sua planilha é feita para você, com acompanhamento do Victor. Use seus pontos como desconto no primeiro mês.</p>
+        <a class="btn" href="https://ig.me/m/rocha.victor" target="_blank" rel="noopener">Quero conhecer a assessoria →</a>
+      </div>
+      <p class="lead" style="margin-top:16px;font-size:13px">Seu código de acesso: <b class="verde" id="meuCodigo">——</b></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>EVOX Running Club</b> · V2 Musculação e Fitness Ltda · CNPJ 61.016.172/0001-48</p>
+    <p>Responsável técnico: Victor Rocha · CREF 034359-5/PR</p>
+    <p>Material educativo. Não substitui avaliação médica.</p>
+  </div>
+</footer>
+
+<div id="modalRaiz"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="treinos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+(() => {
+"use strict";
+
+// ===== Config =====
+const SB_URL = "https://lgamthsyoapyijgeshkh.supabase.co";
+const SB_KEY = "sb_publishable_8zcSQOpRKJDpXRv_7f-06w_2vsByu2Z";
+const CLUBE_STRAVA = ""; // link do clube EVOX no Strava, quando existir
+const TOKEN_KEY = "evox5k_token";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// ===== Backend (Supabase RPC, ou mock local para testes) =====
+const usarMock = /[?&]mock=1/.test(location.search) || SB_URL.startsWith("__");
+let sb = null;
+if (!usarMock && window.supabase) sb = window.supabase.createClient(SB_URL, SB_KEY);
+
+const mock = {
+  db: JSON.parse(localStorage.getItem("evox5k_mockdb") || '{"atletas":[]}'),
+  salvar() { localStorage.setItem("evox5k_mockdb", JSON.stringify(this.db)); },
+  achar(token) { return this.db.atletas.find((a) => a.token === token); },
+  estado(a) {
+    const treinos = a.treinos;
+    const aprov = a.posts.filter((p) => p.status === "aprovado").length;
+    return { nome: a.nome, codigo: a.codigo, treinos, posts: a.posts, pontos: treinos.length * 10 + aprov * 20 };
+  },
+  async rpc(fn, p) {
+    await new Promise((r) => setTimeout(r, 150));
+    if (fn === "c5k_cadastrar") {
+      const token = crypto.randomUUID();
+      const codigo = Math.random().toString(36).slice(2, 8).toUpperCase();
+      this.db.atletas.push({ token, codigo, nome: p.p_nome, whatsapp: p.p_whatsapp, treinos: [], posts: [] });
+      this.salvar();
+      return { token, codigo };
+    }
+    if (fn === "c5k_entrar") {
+      const a = this.db.atletas.find((x) => x.whatsapp === p.p_whatsapp && x.codigo === p.p_codigo);
+      if (!a) throw new Error("WhatsApp ou código não conferem.");
+      return a.token;
+    }
+    const a = this.achar(p.p_token);
+    if (!a) throw new Error("Cadastro não encontrado.");
+    if (fn === "c5k_estado") return this.estado(a);
+    if (fn === "c5k_marcar_treino") {
+      a.treinos = a.treinos.filter((t) => t !== p.p_treino);
+      if (p.p_feito) a.treinos.push(p.p_treino);
+      this.salvar(); return this.estado(a);
+    }
+    if (fn === "c5k_enviar_post") {
+      a.posts.unshift({ url: p.p_url, status: "pendente", criado_em: new Date().toISOString() });
+      this.salvar(); return this.estado(a);
+    }
+    throw new Error("Função desconhecida");
+  },
+};
+
+async function rpc(fn, params) {
+  if (usarMock) return mock.rpc(fn, params);
+  const { data, error } = await sb.rpc(fn, params);
+  if (error) throw new Error(traduzErro(error.message));
+  return data;
+}
+function traduzErro(m) {
+  if (/fetch|network/i.test(m)) return "Sem conexão. Verifique a internet e tente de novo.";
+  return m;
+}
+
+// ===== Estado =====
+let token = localStorage.getItem(TOKEN_KEY);
+let estado = null;
+const parq = Array(PARQ.length).fill(null);
+
+// ===== Telas =====
+const telas = ["telaLanding", "telaCadastro", "telaEntrar", "telaPainel"];
+function mostrar(id) {
+  telas.forEach((t) => $("#" + t).classList.toggle("hidden", t !== id));
+  $("#btnEntrar").classList.toggle("hidden", id !== "telaLanding");
+  $("#btnSair").classList.toggle("hidden", id !== "telaPainel");
+  window.scrollTo(0, 0);
+}
+function passo(n) {
+  $$(".passo").forEach((p) => p.classList.toggle("hidden", +p.dataset.passo !== n));
+  $$("#passos i").forEach((i, k) => i.classList.toggle("on", k < Math.min(n, 4)));
+  $("#passos").classList.toggle("hidden", n === 5);
+  window.scrollTo(0, 0);
+}
+
+function toast(msg) {
+  const t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2600);
+}
+
+// ===== Níveis de desconto =====
+function renderNiveis(el, pontos) {
+  el.innerHTML = NIVEIS.map((n) => `
+    <div class="nivel ${pontos != null && pontos >= n.pontos ? "on" : ""}">
+      <div class="dsc">${n.desconto}%</div><div class="p">${n.pontos} pontos</div>
+    </div>`).join("");
+}
+function descontoAtual(p) {
+  let d = 0; NIVEIS.forEach((n) => { if (p >= n.pontos) d = n.desconto; }); return d;
+}
+
+// ===== Cadastro =====
+function soDigitos(s) { return String(s || "").replace(/\D/g, ""); }
+function normInsta(s) { return String(s || "").trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/\/.*$/, ""); }
+
+function validar1() {
+  const nome = $("#fNome").value.trim();
+  const w = soDigitos($("#fWhats").value);
+  const ig = normInsta($("#fInsta").value);
+  if (nome.length < 3 || !nome.includes(" ")) return "Digite seu nome e sobrenome.";
+  if (w.length < 10 || w.length > 13) return "Digite um WhatsApp válido com DDD.";
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return "Digite seu @ do Instagram.";
+  if (!$("#fSegue").checked) return "Siga @rocha.victor e marque a confirmação.";
+  return "";
+}
+function renderParq() {
+  $("#parqLista").innerHTML = PARQ.map((q, i) => `
+    <div class="pergunta"><p>${i + 1}. ${esc(q)}</p>
+      <div class="simnao">
+        <button type="button" data-parq="${i}" data-v="sim" class="${parq[i] === true ? "on-sim" : ""}">Sim</button>
+        <button type="button" data-parq="${i}" data-v="nao" class="${parq[i] === false ? "on-nao" : ""}">Não</button>
+      </div></div>`).join("");
+  const positivo = parq.some((v) => v === true);
+  $("#parqAlerta").classList.toggle("hidden", !positivo);
+  $("#boxLiberacao").classList.toggle("hidden", !positivo);
+}
+function validar2() { return parq.every((v) => v !== null) ? "" : "Responda todas as perguntas."; }
+function validar3() {
+  const idade = +$("#aIdade").value;
+  if (!idade || idade < 14 || idade > 90) return "Digite sua idade.";
+  if (!$("#aAtiv").value) return "Diga se pratica atividade física hoje.";
+  return "";
+}
+function validar4() {
+  if (parq.some((v) => v) && !$("#tLiberacao").checked) return "Para continuar, declare que tem liberação médica.";
+  if (!$("#tTermo").checked) return "Aceite o termo de responsabilidade.";
+  if (!$("#tSaude").checked) return "Autorize o uso das respostas de saúde.";
+  return "";
+}
+
+async function finalizar() {
+  const e = validar4(); $("#erro4").textContent = e; if (e) return;
+  const btn = $("#btnFinalizar"); btn.disabled = true; btn.textContent = "Liberando...";
+  try {
+    const r = await rpc("c5k_cadastrar", {
+      p_nome: $("#fNome").value.trim(),
+      p_whatsapp: soDigitos($("#fWhats").value),
+      p_instagram: normInsta($("#fInsta").value),
+      p_segue: $("#fSegue").checked,
+      p_parq: PARQ.map((q, i) => ({ pergunta: q, resposta: parq[i] ? "sim" : "nao" })),
+      p_parq_positivo: parq.some((v) => v),
+      p_liberacao_medica: $("#tLiberacao").checked,
+      p_anamnese: {
+        idade: +$("#aIdade").value,
+        atividade_atual: $("#aAtiv").value,
+        dor_lesao: $("#aDor").value.trim(),
+        medicamentos: $("#aMed").value.trim(),
+        objetivo: $("#aObj").value.trim(),
+      },
+      p_aceite_termos: $("#tTermo").checked,
+      p_aceite_saude: $("#tSaude").checked,
+    });
+    token = r.token; localStorage.setItem(TOKEN_KEY, token);
+    $("#codigoNovo").textContent = r.codigo;
+    passo(5);
+  } catch (err) {
+    $("#erro4").textContent = err.message || "Não foi possível concluir. Tente de novo.";
+  } finally { btn.disabled = false; btn.textContent = "Liberar meus treinos"; }
+}
+
+// ===== Login =====
+async function fazerLogin() {
+  const w = soDigitos($("#eWhats").value);
+  const c = $("#eCod").value.trim().toUpperCase();
+  if (w.length < 10 || c.length !== 6) { $("#erroEntrar").textContent = "Preencha o WhatsApp e o código de 6 caracteres."; return; }
+  try {
+    const t = await rpc("c5k_entrar", { p_whatsapp: w, p_codigo: c });
+    if (!t) throw new Error("WhatsApp ou código não conferem.");
+    token = t; localStorage.setItem(TOKEN_KEY, token);
+    await abrirPainel();
+  } catch (err) { $("#erroEntrar").textContent = err.message; }
+}
+
+// ===== Painel =====
+async function abrirPainel() {
+  try { estado = await rpc("c5k_estado", { p_token: token }); }
+  catch (err) {
+    if (/não encontrado/i.test(err.message)) { localStorage.removeItem(TOKEN_KEY); token = null; mostrar("telaLanding"); return; }
+    toast(err.message); return;
+  }
+  mostrar("telaPainel");
+  renderPainel();
+}
+
+function renderPainel() {
+  const feitos = new Set(estado.treinos || []);
+  const n = feitos.size, pct = Math.round((n / TREINOS.length) * 100);
+  const primeiro = String(estado.nome || "").split(" ")[0];
+  $("#ola").innerHTML = n === TREINOS.length ? `Você chegou, <span class="verde">${esc(primeiro)}.</span>` : `Bora, <span class="verde">${esc(primeiro)}.</span>`;
+  $("#progBarra").style.width = pct + "%";
+  $("#progTxt").textContent = `${n} de ${TREINOS.length} treinos`;
+  $("#progPct").textContent = pct + "%";
+  $("#stTreinos").textContent = n;
+  $("#stPontos").textContent = estado.pontos || 0;
+  $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";
+  $("#meuCodigo").textContent = estado.codigo || "——";
+  renderNiveis($("#niveisPainel"), estado.pontos || 0);
+
+  $("#calendario").innerHTML = SEMANAS.map((s, i) => {
+    const sem = i + 1;
+    const ts = TREINOS.filter((t) => t.semana === sem);
+    const fs = ts.filter((t) => feitos.has(t.id)).length;
+    return `<div class="semana">
+      <div class="semana-cab"><h3>Semana ${sem}</h3><span>${fs}/3</span></div>
+      ${s.nota ? `<p class="semana-nota">${esc(s.nota)}</p>` : ""}
+      <div class="dias">${ts.map((t) => `
+        <button class="dia ${t.dia} ${feitos.has(t.id) ? "feito" : ""}" data-treino="${t.id}">
+          <span class="selo">✓</span>
+          <span class="d">${t.diaNome}</span>
+          <span class="n">${esc(t.nome)}</span>
+          <span class="o">${esc(t.principal)}</span>
+          <span class="med">${t.medida}</span>
+        </button>`).join("")}
+      </div></div>`;
+  }).join("");
+
+  const posts = estado.posts || [];
+  $("#listaPosts").innerHTML = posts.map((p) => `<li><span>${esc(p.url)}</span><span class="st ${esc(p.status)}">${esc(p.status)}</span></li>`).join("");
+}
+
+function abrirTreino(id) {
+  const t = TREINOS.find((x) => x.id === id);
+  const feito = (estado.treinos || []).includes(id);
+  $("#modalRaiz").innerHTML = `
+    <div class="modal-fundo" data-acao="fechar-fundo">
+      <div class="modal" role="dialog" aria-modal="true">
+        <button class="fechar" data-acao="fechar" aria-label="Fechar">×</button>
+        <div class="tag eu">Semana ${t.semana} · ${t.diaNome}</div>
+        <h3 class="imp">${esc(t.nome)}</h3>
+        <span class="chip">${t.medida}</span>
+        <div class="etapa"><b>Aquecimento</b>${esc(t.aquecimento)}</div>
+        <div class="etapa principal"><b>Parte principal</b>${esc(t.principal)}</div>
+        <div class="etapa"><b>Desaquecimento</b>${esc(t.desaquecimento)}</div>
+        <div class="objetivo"><b>Objetivo:</b> ${esc(t.objetivo)}<br><b>Esforço:</b> ${esc(t.pse)}</div>
+        <div class="acoes">
+          ${feito
+            ? `<button class="btn btn-verde" data-acao="card" data-treino="${id}">Gerar card para o story</button>
+               <button class="btn btn-escuro" data-acao="desmarcar" data-treino="${id}">Desmarcar treino</button>`
+            : `<button class="btn btn-verde" data-acao="marcar" data-treino="${id}">Concluí este treino ✓</button>`}
+        </div>
+      </div>
+    </div>`;
+}
+function fecharModal() { $("#modalRaiz").innerHTML = ""; }
+
+async function marcar(id, feito) {
+  const btn = $(`[data-acao="${feito ? "marcar" : "desmarcar"}"]`);
+  if (btn) btn.disabled = true;
+  try {
+    estado = await rpc("c5k_marcar_treino", { p_token: token, p_treino: id, p_feito: feito });
+    renderPainel();
+    if (feito) { toast("+10 pontos! 🔥"); abrirTreino(id); }
+    else fecharModal();
+  } catch (err) { toast(err.message); if (btn) btn.disabled = false; }
+}
+
+async function enviarPost() {
+  const url = $("#pUrl").value.trim();
+  if (!/^https?:\/\/(www\.)?instagram\.com\/\S+/i.test(url)) { $("#erroPost").textContent = "Cole o link do post ou story do Instagram."; return; }
+  $("#erroPost").textContent = "";
+  try {
+    estado = await rpc("c5k_enviar_post", { p_token: token, p_url: url });
+    $("#pUrl").value = ""; renderPainel(); toast("Enviado! Os pontos entram após a aprovação.");
+  } catch (err) { $("#erroPost").textContent = err.message; }
+}
+
+// ===== Card para story (1080x1920) =====
+async function gerarCard(id) {
+  const t = TREINOS.find((x) => x.id === id);
+  const n = (estado.treinos || []).length;
+  try { await Promise.all(["48px Michroma", "150px 'Archivo Black'", "600 46px Inter", "700 46px Inter"].map((f) => document.fonts.load(f))); } catch (_) {}
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+  const g = c.getContext("2d");
+  g.fillStyle = "#000"; g.fillRect(0, 0, 1080, 1920);
+  // pista
+  g.strokeStyle = "#c7ef08"; g.lineWidth = 6;
+  for (let r = 160; r <= 560; r += 80) { g.beginPath(); g.arc(1080, 360, r, 0, Math.PI * 2); g.stroke(); }
+  // marca
+  g.fillStyle = "#fff"; g.font = "48px Michroma"; g.textBaseline = "alphabetic";
+  g.fillText("EVOX", 90, 200);
+  g.fillStyle = "#c7ef08"; g.fillRect(90 + g.measureText("EVOX").width + 22, 180, 70, 10);
+  g.fillStyle = "#fff"; g.font = "40px 'Archivo Black'"; g.fillText("RUNNING CLUB.", 90, 252);
+  // título
+  g.fillStyle = "#c7ef08"; g.font = "34px Michroma"; g.fillText(`SEMANA ${t.semana} · ${t.diaNome.toUpperCase()}`, 90, 820);
+  let tam = 150;
+  do { g.font = `${tam}px 'Archivo Black'`; tam -= 4; } while (g.measureText("CONCLUÍDO.").width > 900 && tam > 60);
+  g.fillStyle = "#fff";
+  g.fillText("TREINO", 90, 990); g.fillText("CONCLUÍDO", 90, 1140);
+  g.fillStyle = "#c7ef08"; g.fillText(".", 90 + g.measureText("CONCLUÍDO").width, 1140);
+  g.fillStyle = "#cfcfcf"; g.font = "600 46px Inter";
+  quebrar(g, t.nome, 90, 1240, 900, 58);
+  // progresso
+  const y = 1460;
+  g.fillStyle = "#2a2a2a"; arredondado(g, 90, y, 900, 40, 20); g.fill();
+  g.fillStyle = "#c7ef08"; arredondado(g, 90, y, Math.max(40, 900 * n / TREINOS.length), 40, 20); g.fill();
+  g.fillStyle = "#fff"; g.font = "700 42px Inter"; g.fillText(`${n} de ${TREINOS.length} treinos`, 90, y + 110);
+  // rodapé
+  g.fillStyle = "#fff"; g.font = "64px 'Archivo Black'"; g.fillText("DO ZERO AOS 5 KM.", 90, 1760);
+  g.fillStyle = "#c7ef08"; g.font = "700 44px Inter"; g.fillText("@rocha.victor", 90, 1830);
+
+  const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+  const file = new File([blob], `evox-5k-semana${t.semana}-${t.dia}.png`, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], text: "Do zero aos 5 km com @rocha.victor 🔥" }); return; } catch (_) { /* cancelado */ }
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  toast("Card salvo! Poste no story marcando @rocha.victor.");
+}
+function quebrar(g, txt, x, y, max, lh) {
+  const pal = String(txt).split(" "); let linha = "";
+  for (const p of pal) {
+    const t = linha ? linha + " " + p : p;
+    if (g.measureText(t).width > max && linha) { g.fillText(linha, x, y); y += lh; linha = p; } else linha = t;
+  }
+  if (linha) g.fillText(linha, x, y);
+}
+function arredondado(g, x, y, w, h, r) {
+  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+}
+
+// ===== Eventos =====
+document.addEventListener("click", (ev) => {
+  const el = ev.target.closest("[data-acao],[data-treino],[data-parq]");
+  if (!el) return;
+  if (el.dataset.parq !== undefined) {
+    parq[+el.dataset.parq] = el.dataset.v === "sim"; renderParq(); return;
+  }
+  const acao = el.dataset.acao;
+  if (!acao && el.dataset.treino) { abrirTreino(el.dataset.treino); return; }
+  switch (acao) {
+    case "inicio": ev.preventDefault(); token ? abrirPainel() : mostrar("telaLanding"); break;
+    case "comecar": if (token) { abrirPainel(); } else { mostrar("telaCadastro"); passo(1); } break;
+    case "entrar": mostrar("telaEntrar"); break;
+    case "voltar-landing": mostrar("telaLanding"); break;
+    case "passo1": passo(1); break;
+    case "passo2": { const e = validar1(); $("#erro1").textContent = e; if (!e) { renderParq(); passo(2); } break; }
+    case "passo3": { const e = validar2(); $("#erro2").textContent = e; if (!e) passo(3); break; }
+    case "passo4": { const e = validar3(); $("#erro3").textContent = e; if (!e) passo(4); break; }
+    case "finalizar": finalizar(); break;
+    case "ir-painel": abrirPainel(); break;
+    case "fazer-login": fazerLogin(); break;
+    case "sair": if (confirm("Sair deste celular? Para voltar, use seu WhatsApp e o código de acesso.")) { localStorage.removeItem(TOKEN_KEY); token = null; estado = null; mostrar("telaLanding"); } break;
+    case "marcar": marcar(el.dataset.treino, true); break;
+    case "desmarcar": marcar(el.dataset.treino, false); break;
+    case "card": gerarCard(el.dataset.treino); break;
+    case "enviar-post": enviarPost(); break;
+    case "fechar": fecharModal(); break;
+    case "fechar-fundo": if (ev.target === el) fecharModal(); break;
+  }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharModal(); });
+
+// ===== Início =====
+renderNiveis($("#niveisLanding"), null);
+$("#tabForca").innerHTML = `<tr><th>Exercício</th><th>Como fazer</th><th>Repetições</th></tr>` +
+  FORTALECIMENTO.map((f) => `<tr><td><b>${esc(f.nome)}</b></td><td>${esc(f.como)}</td><td>${esc(f.reps)}</td></tr>`).join("");
+if (CLUBE_STRAVA) { const l = $("#linkClube"); l.href = CLUBE_STRAVA; l.textContent = "Entrar no clube →"; }
+if (token) abrirPainel(); else mostrar("telaLanding");
+})();
