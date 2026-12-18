@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Alunos · Do zero aos 5 km</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#c7ef08;--cinza:#1a1a1a;--cinza2:#2a2a2a;--texto2:#a8a8a3;--verm:#ff5a4e;--raio:14px}
+*{box-sizing:border-box;margin:0}
+body{background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+header{border-bottom:1px solid var(--cinza2);padding:16px 0}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{line-height:1}.logo .l1{font-family:Michroma;font-size:15px;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.logo .l1::after{content:"";width:22px;height:3px;background:var(--verde)}
+.logo .l2{font-family:"Archivo Black";font-size:11px;margin-top:3px}
+h1{font-family:"Archivo Black";font-size:26px;text-transform:uppercase;margin:22px 0 4px}
+.sub{color:var(--texto2);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--cinza);border:1px solid var(--cinza2);border-radius:var(--raio);padding:14px}
+.stat .v{font-family:"Archivo Black";font-size:26px;line-height:1}.stat .r{font-size:12px;color:var(--texto2);margin-top:6px}
+h2{font-family:"Archivo Black";font-size:18px;text-transform:uppercase;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
+.badge{background:var(--verde);color:#000;font-family:Inter;font-weight:700;font-size:12px;border-radius:99px;padding:2px 9px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.inp{background:#0f0f0f;border:1.5px solid var(--cinza2);border-radius:12px;padding:11px 13px;color:#fff;font:inherit;flex:1;min-width:180px}
+.chipf{background:var(--cinza);border:1px solid var(--cinza2);color:#fff;border-radius:99px;padding:9px 14px;font:inherit;font-size:13px;cursor:pointer}
+.chipf.on{background:var(--verde);color:#000;border-color:var(--verde);font-weight:600}
+.card{background:var(--cinza);border:1px solid var(--cinza2);border-radius:var(--raio);padding:14px 16px;margin-bottom:10px}
+.topo{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.nome{font-weight:700;font-size:16px}
+.meta{color:var(--texto2);font-size:13px;margin-top:2px}
+.nums{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px}
+.nums b{font-size:15px}
+.barra{height:6px;background:var(--cinza2);border-radius:99px;margin-top:10px;overflow:hidden}.barra i{display:block;height:100%;background:var(--verde)}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:99px;padding:9px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn-verde{background:var(--verde);color:#000}.btn-escuro{background:var(--cinza2);color:#fff}.btn-verm{background:#3a1512;color:#ffb4ad}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.t-alerta{background:#3a1512;color:#ffb4ad}.t-ok{background:#1f2a05;color:var(--verde)}.t-parado{background:#2a2410;color:#f3d36b}
+details{margin-top:10px;font-size:13px;color:#ddd}details summary{cursor:pointer;color:var(--texto2)}
+details dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px}details dt{color:var(--texto2)}
+.vazio{color:var(--texto2);padding:16px 0}
+.erro{color:#ffb4ad;margin-top:16px}
+.post a{color:var(--verde);word-break:break-all}
+footer{color:var(--texto2);font-size:12px;padding:30px 0 40px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo"><div class="l1">EVOX</div><div class="l2">RUNNING CLUB.</div></div>
+  <button class="btn btn-escuro" id="atualizar">Atualizar</button>
+</div></header>
+<main class="wrap">
+  <h1>Alunos · Do zero aos 5 km</h1>
+  <p class="sub" id="sub">Carregando…</p>
+  <div class="erro" id="erro"></div>
+  <div id="conteudo" hidden>
+    <div class="stats">
+      <div class="stat"><div class="v" id="sCad">0</div><div class="r">cadastros</div></div>
+      <div class="stat"><div class="v" id="sAtivos">0</div><div class="r">treinaram nos últimos 7 dias</div></div>
+      <div class="stat"><div class="v" id="sTreinos">0</div><div class="r">treinos concluídos</div></div>
+      <div class="stat"><div class="v" id="sKm">0</div><div class="r">km no total</div></div>
+    </div>
+
+    <h2>Posts para aprovar <span class="badge" id="nPend">0</span></h2>
+    <div id="posts"></div>
+
+    <h2>Alunos</h2>
+    <div class="filtros">
+      <input class="inp" id="busca" placeholder="Buscar por nome, WhatsApp ou @">
+      <button class="chipf on" data-f="todos">Todos</button>
+      <button class="chipf" data-f="parados">Parados há 7+ dias</button>
+      <button class="chipf" data-f="saude">PAR-Q com "sim"</button>
+      <button class="chipf" data-f="nunca">Nunca treinou</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+</main>
+<footer class="wrap">Página restrita. Não compartilhe este link.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+const SB_URL = "https://lgamthsyoapyijgeshkh.supabase.co";
+const SB_KEY = "sb_publishable_8zcSQOpRKJDpXRv_7f-06w_2vsByu2Z";
+const CHAVE_KEY = "evox5k_admin";
+const TOTAL = 24;
+const NIVEIS = [[300, 15], [200, 10], [100, 5]];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// chave vem do link (#chave) na primeira vez e fica guardada neste aparelho
+let chave = decodeURIComponent((location.hash || "").slice(1));
+try {
+  if (chave) { localStorage.setItem(CHAVE_KEY, chave); history.replaceState(null, "", location.pathname); }
+  else chave = localStorage.getItem(CHAVE_KEY) || "";
+} catch (_) {}
+
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+let dados = null, filtro = "todos";
+
+async function rpc(fn, args) {
+  const { data, error } = await sb.rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+const dias = (d) => d ? Math.floor((Date.now() - new Date(d)) / 864e5) : null;
+const dataBR = (d) => new Date(d).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit" });
+const km = (v) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const desconto = (p) => (NIVEIS.find(([min]) => p >= min) || [0, 0])[1];
+const fone = (w) => { const d = String(w || ""); return d.length >= 10 ? `(${d.slice(0,2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : d; };
+const waLink = (w, nome) => {
+  const n = String(w || ""); const num = n.startsWith("55") && n.length > 11 ? n : "55" + n;
+  const msg = `Oi, ${String(nome || "").split(" ")[0]}! Aqui é o Victor, da EVOX Running Club. Como estão os treinos da planilha Do zero aos 5 km?`;
+  return `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
+};
+
+async function carregar() {
+  $("#erro").textContent = "";
+  if (!sb) { $("#erro").textContent = "Não foi possível carregar. Verifique a internet e toque em Atualizar."; return; }
+  if (!chave) { $("#sub").textContent = ""; $("#erro").textContent = "Abra esta página pelo link de acesso que o Claude te enviou."; return; }
+  try {
+    dados = await rpc("c5k_admin_painel", { p_chave: chave });
+  } catch (e) {
+    $("#sub").textContent = "";
+    $("#erro").textContent = /negado/i.test(e.message) ? "Link de acesso inválido. Abra pelo link que o Claude te enviou." : "Erro ao carregar: " + e.message;
+    return;
+  }
+  $("#conteudo").hidden = false;
+  render();
+}
+
+function render() {
+  const at = dados.atletas || [];
+  $("#sub").textContent = `Atualizado às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`;
+  $("#sCad").textContent = at.length;
+  $("#sAtivos").textContent = at.filter((a) => a.ultimo_treino && dias(a.ultimo_treino) <= 7).length;
+  $("#sTreinos").textContent = at.reduce((s, a) => s + Number(a.treinos || 0), 0);
+  $("#sKm").textContent = km(at.reduce((s, a) => s + Number(a.km || 0), 0));
+
+  const pend = (dados.posts || []).filter((p) => p.status === "pendente");
+  $("#nPend").textContent = pend.length;
+  $("#posts").innerHTML = pend.length ? pend.map((p) => `
+    <div class="card post">
+      <div class="nome">${esc(p.nome)}</div>
+      <div class="meta">Enviado em ${dataBR(p.criado_em)}</div>
+      <div style="margin-top:8px"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url)}</a></div>
+      <div class="acoes">
+        <button class="btn btn-verde" data-post="${p.id}" data-st="aprovado">Aprovar (+20 pontos)</button>
+        <button class="btn btn-verm" data-post="${p.id}" data-st="recusado">Recusar</button>
+      </div>
+    </div>`).join("") : `<p class="vazio">Nenhum post esperando aprovação.</p>`;
+
+  const q = $("#busca").value.trim().toLowerCase();
+  const qd = q.replace(/\D/g, "");
+  let lista = at.filter((a) => !q || [a.nome, a.instagram].join(" ").toLowerCase().includes(q.replace(/^@/, "")) || (qd.length >= 3 && String(a.whatsapp).includes(qd)));
+  if (filtro === "parados") lista = lista.filter((a) => Number(a.treinos) > 0 && dias(a.ultimo_treino) >= 7 && Number(a.treinos) < TOTAL);
+  if (filtro === "saude") lista = lista.filter((a) => a.parq_positivo);
+  if (filtro === "nunca") lista = lista.filter((a) => !Number(a.treinos));
+
+  $("#lista").innerHTML = lista.length ? lista.map((a) => {
+    const t = Number(a.treinos || 0), pct = Math.round((t / TOTAL) * 100), d = dias(a.ultimo_treino);
+    const an = a.anamnese || {};
+    let tags = "";
+    if (a.parq_positivo) tags += `<span class="tag t-alerta">PAR-Q: sim${a.liberacao_medica ? " · liberado" : ""}</span>`;
+    if (t >= TOTAL) tags += `<span class="tag t-ok">Concluiu</span>`;
+    else if (t && d >= 7) tags += `<span class="tag t-parado">Parado há ${d} dias</span>`;
+    const insta = String(a.instagram || "").replace(/^@/, "");
+    return `
+    <div class="card">
+      <div class="topo">
+        <div>
+          <div class="nome">${esc(a.nome)}${tags}</div>
+          <div class="meta">${esc(fone(a.whatsapp))}${insta ? " · @" + esc(insta) : ""} · cadastro em ${dataBR(a.criado_em)}${a.segue_instagram ? "" : " · não marcou que segue"}</div>
+        </div>
+      </div>
+      <div class="nums">
+        <span><b>${t}</b> de ${TOTAL} treinos</span>
+        <span><b>${km(a.km)}</b> km</span>
+        <span><b>${a.pontos || 0}</b> pontos (${desconto(a.pontos || 0)}%)</span>
+        <span>Último treino: <b>${a.ultimo_treino ? (d === 0 ? "hoje" : d === 1 ? "ontem" : `há ${d} dias`) : "nenhum"}</b></span>
+      </div>
+      <div class="barra"><i style="width:${pct}%"></i></div>
+      <div class="acoes">
+        <a class="btn btn-verde" href="${waLink(a.whatsapp, a.nome)}" target="_blank" rel="noopener">WhatsApp</a>
+        ${insta ? `<a class="btn btn-escuro" href="https://www.instagram.com/${encodeURIComponent(insta)}/" target="_blank" rel="noopener">Instagram</a>` : ""}
+      </div>
+      <details>
+        <summary>Anamnese e saúde</summary>
+        <dl>
+          <dt>Idade</dt><dd>${esc(an.idade || "—")}</dd>
+          <dt>Atividade atual</dt><dd>${esc(an.atividade_atual || "—")}</dd>
+          <dt>Dor ou lesão</dt><dd>${esc(an.dor_lesao || "—")}</dd>
+          <dt>Medicamentos</dt><dd>${esc(an.medicamentos || "—")}</dd>
+          <dt>Objetivo</dt><dd>${esc(an.objetivo || "—")}</dd>
+          <dt>PAR-Q</dt><dd>${a.parq_positivo ? "Respondeu sim a alguma pergunta" + (a.liberacao_medica ? " (declarou liberação médica)" : "") : "Tudo não"}</dd>
+        </dl>
+      </details>
+    </div>`;
+  }).join("") : `<p class="vazio">Nenhum aluno neste filtro.</p>`;
+}
+
+document.addEventListener("click", async (ev) => {
+  const f = ev.target.closest("[data-f]");
+  if (f) { filtro = f.dataset.f; document.querySelectorAll("[data-f]").forEach((b) => b.classList.toggle("on", b === f)); render(); return; }
+  const p = ev.target.closest("[data-post]");
+  if (p) {
+    p.disabled = true;
+    try { await rpc("c5k_admin_post", { p_chave: chave, p_id: Number(p.dataset.post), p_status: p.dataset.st }); await carregar(); }
+    catch (e) { p.disabled = false; $("#erro").textContent = "Erro: " + e.message; }
+  }
+});
+$("#busca").addEventListener("input", () => dados && render());
+$("#atualizar").addEventListener("click", carregar);
+carregar();
+})();
+</script>
+</body>
+</html>
