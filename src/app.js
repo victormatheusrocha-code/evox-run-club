@@ -313,8 +313,17 @@ async function gerarCard(id) {
   const g = c.getContext("2d");
   g.fillStyle = "#000"; g.fillRect(0, 0, 1080, 1920);
   // pista
-  g.strokeStyle = "#c7ef08"; g.lineWidth = 6;
-  for (let r = 160; r <= 560; r += 80) { g.beginPath(); g.arc(1080, 360, r, 0, Math.PI * 2); g.stroke(); }
+  // pista de atletismo: 2 retas + 2 curvas, 8 raias (desenhada na vertical)
+  g.strokeStyle = "#c7ef08"; g.lineWidth = 5;
+  { const s = 6.8, reta = 84.39 * s, cx = 1040, cy = 180;
+    for (let i = 0; i <= 8; i++) {
+      const r = (36.5 + i * 2.4) * s;
+      g.beginPath();
+      g.arc(cx, cy - reta / 2, r, Math.PI, 0);
+      g.lineTo(cx + r, cy + reta / 2);
+      g.arc(cx, cy + reta / 2, r, 0, Math.PI);
+      g.closePath(); g.stroke();
+    } }
   // marca
   g.fillStyle = "#fff"; g.font = "48px Michroma"; g.textBaseline = "alphabetic";
   g.fillText("EVOX", 90, 200);

@@ -36,7 +36,7 @@ input,select,textarea{font:inherit}
 
 /* hero */
 .hero{padding:56px 0 40px;position:relative;overflow:hidden}
-.hero .pista{position:absolute;right:-250px;top:-40px;width:520px;height:520px;opacity:.28;pointer-events:none}
+.hero .pista{position:absolute;right:-150px;top:-60px;width:330px;height:auto;opacity:.34;pointer-events:none}
 .hero h1{font-size:clamp(46px,11vw,96px);margin:14px 0 18px;max-width:9ch;position:relative}
 .hero h1 span{color:var(--verde)}
 .hero p.sub{font-size:18px;color:var(--texto2);max-width:30ch;position:relative}
