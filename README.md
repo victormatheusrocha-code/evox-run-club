@@ -6,4 +6,4 @@ Site da planilha gratuita "Do zero aos 5 km" (evox-run-club.netlify.app).
 - `src/`: código-fonte (HTML, CSS, conteúdo dos treinos e lógica do app).
 - Backend: Supabase (funções `c5k_*`, tabelas `c5k_*`).
 - Publicação: Netlify, automática a cada push na branch `main`.
-- Responsável técnico: Victor Rocha, CREF 034359-5/PR.
+- Responsável técnico: Victor Rocha, CREF 034359-G/PR.
