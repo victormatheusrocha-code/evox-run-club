@@ -24,7 +24,7 @@ const mock = {
     const treinos = a.treinos;
     const aprov = a.posts.filter((p) => p.status === "aprovado").length;
     const km = a.km || {};
-    return { nome: a.nome, tem_email: !!a.email, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: treinos.length * 10 + aprov * 20 };
+    return { nome: a.nome, tem_email: !!a.email, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: BONUS_CADASTRO + treinos.length * 10 + aprov * 20 };
   },
   async rpc(fn, p) {
     await new Promise((r) => setTimeout(r, 150));
@@ -101,6 +101,18 @@ function renderNiveis(el, pontos) {
     <div class="nivel ${pontos != null && pontos >= n.pontos ? "on" : ""}">
       <div class="dsc">${n.desconto}%</div><div class="p">${n.pontos} pontos</div>
     </div>`).join("");
+}
+// Quanto falta para o próximo nível (efeito de proximidade da meta)
+function textoFalta(pontos, feitos) {
+  const prox = NIVEIS.find((n) => pontos < n.pontos);
+  if (!prox) return `Você chegou ao desconto máximo: <b class="verde">${NIVEIS[NIVEIS.length - 1].desconto}%</b> no primeiro mês da assessoria.`;
+  const falta = prox.pontos - pontos;
+  const treinos = Math.ceil(falta / 10), posts = Math.ceil(falta / 20);
+  const restam = TREINOS.length - feitos;
+  const como = treinos <= restam
+    ? `${treinos} ${treinos === 1 ? "treino" : "treinos"}${posts < treinos ? ` ou ${posts} ${posts === 1 ? "post aprovado" : "posts aprovados"}` : ""}`
+    : `${posts} ${posts === 1 ? "post aprovado" : "posts aprovados"} marcando @rocha.victor`;
+  return `Faltam <b class="verde">${falta} pontos</b> para <b>${prox.desconto}% de desconto</b>: ${como}.`;
 }
 function descontoAtual(p) {
   let d = 0; NIVEIS.forEach((n) => { if (p >= n.pontos) d = n.desconto; }); return d;
@@ -223,6 +235,7 @@ function renderPainel() {
   $("#stPontos").textContent = estado.pontos || 0;
   $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";
   renderNiveis($("#niveisPainel"), estado.pontos || 0);
+  $("#faltaNivel").innerHTML = textoFalta(estado.pontos || 0, n);
 
   $("#calendario").innerHTML = SEMANAS.map((s, i) => {
     const sem = i + 1;
@@ -293,7 +306,11 @@ async function marcar(id, feito) {
     }
     estado = await rpc("c5k_marcar_treino", { p_token: token, p_treino: id, p_feito: feito, p_km: km });
     renderPainel();
-    if (feito) { toast("+10 pontos! 🔥"); abrirTreino(id); }
+    if (feito) {
+      const prox = NIVEIS.find((x) => (estado.pontos || 0) < x.pontos);
+      toast(prox ? `+10 pontos! 🔥 Faltam ${prox.pontos - estado.pontos} para ${prox.desconto}%.` : "+10 pontos! 🔥 Desconto máximo garantido.");
+      abrirTreino(id);
+    }
     else fecharModal();
   } catch (err) { toast(err.message); if (btn) btn.disabled = false; }
 }

@@ -103,3 +103,4 @@ const NIVEIS = [
   { pontos: 200, desconto: 10 },
   { pontos: 300, desconto: 15 },
 ];
+const BONUS_CADASTRO = 20; // pontos ganhos ao se cadastrar (igual ao banco)
