@@ -177,7 +177,7 @@ function render() {
       <div class="topo">
         <div>
           <div class="nome">${esc(a.nome)}${tags}</div>
-          <div class="meta">${esc(fone(a.whatsapp))}${insta ? " · @" + esc(insta) : ""} · cadastro em ${dataBR(a.criado_em)}${a.segue_instagram ? "" : " · não marcou que segue"}</div>
+          <div class="meta">${esc(fone(a.whatsapp))}${insta ? " · @" + esc(insta) : ""}${a.email ? " · " + esc(a.email) + (a.email_ok ? "" : " (saiu dos e-mails)") : " · sem e-mail"} · cadastro em ${dataBR(a.criado_em)}${a.segue_instagram ? "" : " · não marcou que segue"}</div>
         </div>
       </div>
       <div class="nums">

@@ -24,13 +24,13 @@ const mock = {
     const treinos = a.treinos;
     const aprov = a.posts.filter((p) => p.status === "aprovado").length;
     const km = a.km || {};
-    return { nome: a.nome, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: treinos.length * 10 + aprov * 20 };
+    return { nome: a.nome, tem_email: !!a.email, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: treinos.length * 10 + aprov * 20 };
   },
   async rpc(fn, p) {
     await new Promise((r) => setTimeout(r, 150));
     if (fn === "c5k_cadastrar") {
       const token = crypto.randomUUID();
-            this.db.atletas.push({ token, nome: p.p_nome, whatsapp: p.p_whatsapp, treinos: [], posts: [] });
+            this.db.atletas.push({ token, email: p.p_email, nome: p.p_nome, whatsapp: p.p_whatsapp, treinos: [], posts: [] });
       this.salvar();
       return { token };
     }
@@ -48,6 +48,7 @@ const mock = {
       if (p.p_feito) { a.treinos.push(p.p_treino); if (p.p_km) a.km[p.p_treino] = p.p_km; }
       this.salvar(); return this.estado(a);
     }
+    if (fn === "c5k_definir_email") { a.email = p.p_email; this.salvar(); return this.estado(a); }
     if (fn === "c5k_enviar_post") {
       a.posts.unshift({ url: p.p_url, status: "pendente", criado_em: new Date().toISOString() });
       this.salvar(); return this.estado(a);
@@ -115,6 +116,7 @@ function validar1() {
   const ig = normInsta($("#fInsta").value);
   if (nome.length < 3 || !nome.includes(" ")) return "Digite seu nome e sobrenome.";
   if (w.length < 10 || w.length > 13) return "Digite um WhatsApp válido com DDD.";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#fEmail").value.trim())) return "Digite um e-mail válido.";
   if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return "Digite seu @ do Instagram.";
   if (!$("#fSegue").checked) return "Siga @rocha.victor e marque a confirmação.";
   return "";
@@ -165,6 +167,7 @@ async function finalizar() {
       },
       p_aceite_termos: $("#tTermo").checked,
       p_aceite_saude: $("#tSaude").checked,
+      p_email: $("#fEmail").value.trim().toLowerCase(),
     });
     token = r.token; localStorage.setItem(TOKEN_KEY, token);
     passo(5);
@@ -215,6 +218,7 @@ function renderPainel() {
   $("#progTxt").textContent = `${n} de ${TREINOS.length} treinos`;
   $("#progPct").textContent = pct + "%";
   $("#stTreinos").textContent = n;
+  $("#avisoEmail").classList.toggle("hidden", estado.tem_email !== false);
   $("#stKm").textContent = fmtKm(estado.km_total);
   $("#stPontos").textContent = estado.pontos || 0;
   $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";
@@ -292,6 +296,14 @@ async function marcar(id, feito) {
     if (feito) { toast("+10 pontos! 🔥"); abrirTreino(id); }
     else fecharModal();
   } catch (err) { toast(err.message); if (btn) btn.disabled = false; }
+}
+
+async function salvarEmail() {
+  const e = $("#pEmail").value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { $("#erroEmail").textContent = "Digite um e-mail válido."; return; }
+  $("#erroEmail").textContent = "";
+  try { estado = await rpc("c5k_definir_email", { p_token: token, p_email: e }); renderPainel(); toast("E-mail salvo! Os lembretes chegam aos domingos."); }
+  catch (err) { $("#erroEmail").textContent = err.message; }
 }
 
 async function enviarPost() {
@@ -395,6 +407,7 @@ document.addEventListener("click", (ev) => {
     case "desmarcar": marcar(el.dataset.treino, false); break;
     case "card": gerarCard(el.dataset.treino); break;
     case "enviar-post": enviarPost(); break;
+    case "salvar-email": salvarEmail(); break;
     case "fechar": fecharModal(); break;
     case "fechar-fundo": if (ev.target === el) fecharModal(); break;
   }

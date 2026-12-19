@@ -88,6 +88,7 @@
       <h2 class="tit imp">Seus dados</h2>
       <div class="campo"><label for="fNome">Nome completo</label><input class="inp" id="fNome" autocomplete="name" maxlength="100"></div>
       <div class="campo"><label for="fWhats">WhatsApp com DDD</label><input class="inp" id="fWhats" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" maxlength="20"></div>
+      <div class="campo"><label for="fEmail">Seu e-mail</label><input class="inp" id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" autocapitalize="off" maxlength="120"><small class="dica">Para receber o lembrete dos treinos da semana. Você pode cancelar quando quiser.</small></div>
       <div class="campo"><label for="fInsta">Seu @ no Instagram</label><input class="inp" id="fInsta" placeholder="@seuperfil" autocapitalize="off" maxlength="40"></div>
       <div class="card" style="margin:8px 0 12px">
         <h3>Siga @rocha.victor</h3>
@@ -168,6 +169,12 @@
   <div class="wrap painel-topo">
     <div class="tag eu">Do zero aos 5 km</div>
     <h1 class="ola imp" id="ola">Bora, atleta.</h1>
+    <div class="card aviso-email hidden" id="avisoEmail">
+      <h3>Receba os treinos da semana por e-mail</h3>
+      <p>Todo domingo à noite, os seus próximos treinos na caixa de entrada.</p>
+      <div class="linha-email"><input class="inp" id="pEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" autocapitalize="off" maxlength="120"><button class="btn btn-verde" data-acao="salvar-email">Salvar</button></div>
+      <div class="erro" id="erroEmail"></div>
+    </div>
     <div class="prog"><b id="progBarra" style="width:0%"></b></div>
     <div class="prog-txt"><span id="progTxt">0 de 24 treinos</span><span id="progPct">0%</span></div>
     <div class="stats">
