@@ -129,8 +129,7 @@ function validar1() {
   if (nome.length < 3 || !nome.includes(" ")) return "Digite seu nome e sobrenome.";
   if (w.length < 10 || w.length > 13) return "Digite um WhatsApp válido com DDD.";
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($("#fEmail").value.trim())) return "Digite um e-mail válido.";
-  if (!/^[A-Za-z0-9._]{1,30}$/.test(ig)) return "Digite seu @ do Instagram.";
-  if (!$("#fSegue").checked) return "Siga @rocha.victor e marque a confirmação.";
+  if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) return "Esse @ do Instagram não parece certo. Confira ou deixe em branco.";
   return "";
 }
 function renderParq() {
@@ -231,6 +230,7 @@ function renderPainel() {
   $("#progPct").textContent = pct + "%";
   $("#stTreinos").textContent = n;
   $("#avisoEmail").classList.toggle("hidden", estado.tem_email !== false);
+  $("#fimPrograma").classList.toggle("hidden", n !== TREINOS.length);
   $("#stKm").textContent = fmtKm(estado.km_total);
   $("#stPontos").textContent = estado.pontos || 0;
   $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";

@@ -148,6 +148,8 @@ textarea.inp{min-height:80px;resize:vertical}
 .cta h2{font-size:clamp(28px,6vw,42px)}
 .cta p{margin:10px 0 18px;max-width:46ch;font-weight:500}
 .cta .btn{background:#000;color:var(--verde)}
+.cta.fim{margin:6px 0 20px}
+.opc{font-weight:400;color:var(--texto2)}
 
 /* rodapé */
 footer{border-top:1px solid var(--cinza2);padding:28px 0 44px;color:var(--texto2);font-size:12px}

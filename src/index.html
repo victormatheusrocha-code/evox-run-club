@@ -90,13 +90,8 @@
       <div class="campo"><label for="fNome">Nome completo</label><input class="inp" id="fNome" autocomplete="name" maxlength="100"></div>
       <div class="campo"><label for="fWhats">WhatsApp com DDD</label><input class="inp" id="fWhats" inputmode="tel" autocomplete="tel" placeholder="(41) 99999-9999" maxlength="20"></div>
       <div class="campo"><label for="fEmail">Seu e-mail</label><input class="inp" id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" autocapitalize="off" maxlength="120"><small class="dica">Para receber o lembrete dos treinos da semana. Você pode cancelar quando quiser.</small></div>
-      <div class="campo"><label for="fInsta">Seu @ no Instagram</label><input class="inp" id="fInsta" placeholder="@seuperfil" autocapitalize="off" maxlength="40"></div>
-      <div class="card" style="margin:8px 0 12px">
-        <h3>Siga @rocha.victor</h3>
-        <p style="margin-bottom:12px">É por lá que saem as dicas, os desafios e a validação dos seus pontos.</p>
-        <a class="btn btn-verde btn-peq" href="https://www.instagram.com/rocha.victor/" target="_blank" rel="noopener">Abrir o Instagram →</a>
-      </div>
-      <label class="check"><input type="checkbox" id="fSegue"><span>Já estou seguindo @rocha.victor</span></label>
+      <div class="campo"><label for="fInsta">Seu @ no Instagram <span class="opc">(opcional)</span></label><input class="inp" id="fInsta" placeholder="@seuperfil" autocapitalize="off" maxlength="40"><small class="dica">Se for postar seus treinos para ganhar pontos, informe para validarmos os posts.</small></div>
+      <label class="check"><input type="checkbox" id="fSegue"><span>Já sigo @rocha.victor <span class="opc">(opcional)</span></span></label>
       <div class="erro" id="erro1"></div>
       <div class="nav-wiz"><button class="btn btn-escuro" data-acao="voltar-landing">Voltar</button><button class="btn btn-verde" data-acao="passo2">Continuar</button></div>
     </div>
@@ -150,6 +145,11 @@
       <p class="lead">Você já ganhou <b class="verde">20 pontos</b> de bônus. Faltam 80 para o primeiro desconto.</p>
       <p class="lead">Para voltar de outro celular, é só tocar em "Já tenho cadastro" e digitar seu WhatsApp.</p>
       <button class="btn btn-verde btn-bloco" data-acao="ir-painel">Ver minha planilha →</button>
+      <div class="card" style="margin-top:18px">
+        <h3>Siga @rocha.victor</h3>
+        <p style="margin-bottom:12px">É por lá que saem as dicas, os desafios e a validação dos seus pontos.</p>
+        <a class="btn btn-borda btn-peq" href="https://www.instagram.com/rocha.victor/" target="_blank" rel="noopener">Abrir o Instagram →</a>
+      </div>
     </div>
   </div>
 </main>
@@ -176,6 +176,11 @@
       <p>Todo domingo à noite, os seus próximos treinos na caixa de entrada.</p>
       <div class="linha-email"><input class="inp" id="pEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" autocapitalize="off" maxlength="120"><button class="btn btn-verde" data-acao="salvar-email">Salvar</button></div>
       <div class="erro" id="erroEmail"></div>
+    </div>
+    <div class="cta fim hidden" id="fimPrograma">
+      <h2 class="imp">Você agora é corredor(a).</h2>
+      <p>24 treinos e seus primeiros 5 km sem caminhar. O próximo objetivo começa aqui: na assessoria EVOX Running Club, sua planilha é feita para você, e seus pontos viram desconto no primeiro mês.</p>
+      <a class="btn" href="https://ig.me/m/rocha.victor" target="_blank" rel="noopener">Quero meu próximo objetivo →</a>
     </div>
     <div class="prog"><b id="progBarra" style="width:0%"></b></div>
     <div class="prog-txt"><span id="progTxt">0 de 24 treinos</span><span id="progPct">0%</span></div>
@@ -246,7 +251,6 @@
       <h2 class="tit imp">Strava</h2>
       <div class="grid3">
         <div class="card"><h3>Clube EVOX no Strava</h3><p style="margin-bottom:12px">Treine junto com a comunidade e apareça no ranking semanal do clube.</p><a class="btn btn-verde btn-peq" id="linkClube" href="https://www.strava.com/clubs/evox-running-club" target="_blank" rel="noopener">Em breve</a></div>
-        <div class="card"><h3>Sincronizar com o Strava</h3><p style="margin-bottom:12px">Seus treinos vão marcar sozinhos quando você registrar a corrida no Strava.</p><span class="chip">Em breve</span></div>
       </div>
     </div>
   </section>
