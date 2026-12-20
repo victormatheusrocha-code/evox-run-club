@@ -206,11 +206,12 @@
       <h2 class="tit imp">Treino extra: fortalecimento</h2>
       <p class="lead">1 ou 2 vezes por semana, em dias sem corrida. Alterne os treinos: fez o A, o próximo é o B, depois o C.</p>
       <div class="chips forca-chips">
-        <span class="chip">~15 min, só o peso do corpo</span>
-        <span class="chip">3 séries de cada exercício</span><span class="chip">30 s de descanso</span>
+        <span class="chip">2 a 3 séries</span><span class="chip">8 a 12 repetições</span>
+        <span class="chip">30 s a 1 min de intervalo</span><span class="chip">Só o peso do corpo</span>
       </div>
       <div class="forca-tabs" id="forcaTabs" role="group" aria-label="Escolha o treino"></div>
       <p class="forca-foco" id="forcaFoco"></p>
+      <p class="forca-ajuda">Toque no desenho para pausar. Arraste a barra para ver o movimento quadro a quadro.</p>
       <div class="forca-lista" id="forcaLista"></div>
     </div>
   </section>
@@ -232,23 +233,68 @@
   <section class="bloco">
     <div class="wrap">
       <h2 class="tit imp">Antes de começar</h2>
-      <div class="grid3" style="margin-bottom:18px">
-        <div class="card"><h3>Calçado e roupa</h3><p>Use um calçado confortável que você já tenha. Não precisa comprar tênis novo. Roupa leve.</p></div>
-        <div class="card"><h3>Onde treinar</h3><p>Rua, parque, pista ou esteira. Escolha um lugar seguro, iluminado e com pouco trânsito.</p></div>
-        <div class="card"><h3>Alimentação</h3><p>Evite refeição grande nas 2 horas antes. Com fome, um lanche leve, como uma banana, até 1 hora antes.</p></div>
-        <div class="card"><h3>Hidratação</h3><p>Beba água ao longo do dia. Em dias quentes, leve uma garrafa. Até 1 hora de treino, só água basta.</p></div>
-        <div class="card"><h3>Quando parar</h3><p>Dor no peito, tontura ou falta de ar fora do normal: pare e procure um médico.</p></div>
-        <div class="card"><h3>Não completou?</h3><p>Repita a semana antes de avançar. Se nos 4 km da semana 7 seu ritmo passar de 7min30 por km, repita a semana 7.</p></div>
+      <div class="dicas">
+        <div class="card dica">
+          <h3><span class="dica-ico">👕</span>Roupa e tênis</h3>
+          <div class="icones">
+            <div><span>👟</span><p>O tênis que você já tem serve</p></div>
+            <div><span>🎽</span><p>Roupa leve, que seca rápido</p></div>
+            <div><span>🧢</span><p>De dia: boné e protetor solar</p></div>
+            <div><span>🔦</span><p>À noite: roupa clara ou refletiva</p></div>
+          </div>
+        </div>
+        <div class="card dica">
+          <h3><span class="dica-ico">📍</span>Onde treinar</h3>
+          <div class="icones">
+            <div><span>🛣️</span><p>Rua</p></div>
+            <div><span>🌳</span><p>Parque</p></div>
+            <div><span>🏟️</span><p>Pista</p></div>
+            <div><span>🏢</span><p>Esteira</p></div>
+          </div>
+          <p class="dica-nota">Lugar seguro, iluminado e com pouco trânsito.</p>
+        </div>
+        <div class="card dica">
+          <h3><span class="dica-ico">🍌</span>Alimentação</h3>
+          <ol class="linha-tempo">
+            <li><span class="lt-ico">🍽️</span><div><b>2 a 3 h antes</b><p>Refeição normal, sem exagero.</p></div></li>
+            <li><span class="lt-ico">🍌</span><div><b>30 min a 1 h antes</b><p>Algo leve: fruta, pão com mel ou iogurte.</p></div></li>
+            <li class="agora"><span class="lt-ico">🏃</span><div><b>Treino</b><p>Até 1 h de corrida, não precisa comer durante.</p></div></li>
+            <li><span class="lt-ico">🥪</span><div><b>Até 2 h depois</b><p>Refeição com carboidrato e proteína.</p></div></li>
+          </ol>
+          <p class="dica-nota">Para um plano de alimentação, procure um nutricionista.</p>
+        </div>
+        <div class="card dica">
+          <h3><span class="dica-ico">💧</span>Hidratação</h3>
+          <div class="icones">
+            <div><span>💧</span><p>Água aos poucos, o dia todo</p></div>
+            <div><span>🥤</span><p>Até 1 h de treino, só água basta</p></div>
+            <div><span>☀️</span><p>Dia quente: leve uma garrafa</p></div>
+            <div><span>💛</span><p>Xixi clarinho: você está hidratado</p></div>
+          </div>
+        </div>
+        <div class="card dica dica-alerta">
+          <h3><span class="dica-ico">⚠️</span>Quando parar</h3>
+          <div class="icones icones-3">
+            <div><span>💔</span><p>Dor no peito</p></div>
+            <div><span>😵</span><p>Tontura</p></div>
+            <div><span>🫁</span><p>Falta de ar fora do normal</p></div>
+          </div>
+          <p class="dica-nota"><b>Pare na hora e procure um médico.</b></p>
+        </div>
+        <div class="card dica">
+          <h3><span class="dica-ico">🔁</span>Não completou?</h3>
+          <p class="dica-grande">Repita a semana antes de avançar.</p>
+          <p class="dica-nota">Na semana 7: se o seu ritmo nos 4 km passar de 7min30 por km, repita a semana 7.</p>
+        </div>
       </div>
-      <div class="card" style="padding:6px 14px">
-        <table class="tab">
-          <tr><th>PSE</th><th>Ritmo</th><th>Como você se sente</th></tr>
-          <tr><td><span class="pse-b" style="background:#6b6b66">1–2</span></td><td>Caminhada</td><td>Muito fácil, respiração normal</td></tr>
-          <tr><td><span class="pse-b" style="background:#c7ef08">3–4</span></td><td>Corrida leve</td><td>Dá para conversar ou cantar uma música</td></tr>
-          <tr><td><span class="pse-b" style="background:#f2d43a">5</span></td><td>Corrida moderada</td><td>Dá para falar, mas não para cantar</td></tr>
-          <tr><td><span class="pse-b" style="background:#ff9a3c">6–7</span></td><td>Corrida forte (tiros)</td><td>Só dá para falar frases curtas</td></tr>
-          <tr><td><span class="pse-b" style="background:#ff5a3c">8–10</span></td><td>Máximo</td><td>Não usamos nesta planilha</td></tr>
-        </table>
+      <div class="card pse">
+        <h3><span class="dica-ico">🎚️</span>Qual a intensidade certa?</h3>
+        <div class="pse-barra" aria-hidden="true"></div>
+        <div class="pse-l"><span class="pse-n" style="--c:#6b6b66">1–2</span><b>Caminhada</b><small>😌 Muito fácil, respiração normal</small></div>
+        <div class="pse-l"><span class="pse-n" style="--c:#c7ef08">3–4</span><b>Corrida leve</b><small>🎵 Dá para conversar ou cantar</small></div>
+        <div class="pse-l"><span class="pse-n" style="--c:#f2d43a">5</span><b>Corrida moderada</b><small>🗣️ Dá para falar, mas não cantar</small></div>
+        <div class="pse-l"><span class="pse-n" style="--c:#ff9a3c">6–7</span><b>Corrida forte (tiros)</b><small>💬 Só frases curtas</small></div>
+        <div class="pse-l"><span class="pse-n" style="--c:#ff5a3c">8–10</span><b>Máximo</b><small>🚫 Não usamos nesta planilha</small></div>
       </div>
     </div>
   </section>
@@ -282,6 +328,7 @@
 </footer>
 
 <div id="modalRaiz"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="evoxBrilho" filterUnits="userSpaceOnUse" x="-200" y="-200" width="600" height="400"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="treinos.js"></script>

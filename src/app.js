@@ -351,10 +351,10 @@ async function enviarPost() {
 
 // ===== Fortalecimento: bonequinhos animados =====
 const SEG = { torso: 34, up: 17, fore: 16, thigh: 24, shin: 24, foot: 9, head: 10 };
-const PARTES = [ // ordem de desenho: lado de longe, tronco, lado de perto
-  ["upF", "neck", "elbowF"], ["foreF", "elbowF", "handF"], ["thighF", "hip", "kneeF"], ["shinF", "kneeF", "ankleF"], ["footF", "ankleF", "toeF"],
-  ["torso", "hip", "neck"],
-  ["thighN", "hip", "kneeN"], ["shinN", "kneeN", "ankleN"], ["footN", "ankleN", "toeN"], ["upN", "neck", "elbowN"], ["foreN", "elbowN", "handN"],
+const PARTES = [ // [parte, de, até, espessura] na ordem de desenho: lado de longe, tronco, lado de perto
+  ["upF", "neck", "elbowF", 5], ["foreF", "elbowF", "handF", 4.5], ["thighF", "hip", "kneeF", 7], ["shinF", "kneeF", "ankleF", 6], ["footF", "ankleF", "toeF", 4.5],
+  ["torso", "hip", "neck", 9.5],
+  ["thighN", "hip", "kneeN", 7], ["shinN", "kneeN", "ankleN", 6], ["footN", "ankleN", "toeN", 4.5], ["upN", "neck", "elbowN", 5], ["foreN", "elbowN", "handN", 4.5],
 ];
 const SVGNS = "http://www.w3.org/2000/svg";
 const ponta = (p, ang, len) => (p && ang != null ? [p[0] + Math.sin(ang * Math.PI / 180) * len, p[1] + Math.cos(ang * Math.PI / 180) * len] : null);
@@ -376,31 +376,58 @@ function poseEntre(A, B, k) {
   for (const c of ["aN", "aF", "lN", "lF"]) P[c] = A[c].map((v, i) => mistura(v, B[c][i], k));
   return P;
 }
+// Ritmo do movimento: pausa, ida (mais lenta), pausa, volta. Salto em parábola; isometria "respirando".
+const suave = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (6 * x - 15) + 10));
+function fase(ex, ms) {
+  if (ex.ritmo === "salto") { const p = (ms % 620) / 620; return 4 * p * (1 - p); }
+  if (ex.segure) return 0.5 - 0.5 * Math.cos(((ms % 3600) / 3600) * 2 * Math.PI);
+  const [h1, ida, h2, volta] = ex.tempo || (ex.ritmo === "rapido" ? [60, 420, 60, 420] : [450, 1500, 450, 1000]);
+  let x = ms % (h1 + ida + h2 + volta);
+  if (x < h1) return 0; x -= h1;
+  if (x < ida) return suave(x / ida); x -= ida;
+  if (x < h2) return 1; x -= h2;
+  return 1 - suave(x / volta);
+}
 function montarBoneco(svg, ex) {
-  svg.setAttribute("viewBox", ex.vb || "0 0 160 120");
   const add = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
-  add("line", { x1: 6, y1: 111.5, x2: 154, y2: 111.5, class: "chao" });
+  const sombra = add("ellipse", { cy: 111.5, ry: 3.2, class: "sombra" });
+  add("line", { x1: -200, y1: 111.5, x2: 400, y2: 111.5, class: "chao" });
   (ex.props || []).forEach((p) => {
-    if (p.tipo === "parede") add("line", { x1: p.x, y1: 6, x2: p.x, y2: 111.5, class: "prop" });
-    if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 2, class: "prop" });
+    if (p.tipo === "parede") add("line", { x1: p.x, y1: -20, x2: p.x, y2: 111.5, class: "prop" });
+    if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 2.5, class: "prop" });
   });
-  const els = {};
-  PARTES.forEach(([k]) => {
-    const lado = k !== "torso" && k.slice(-1) === "F" ? " longe" : "";
-    els[k] = add("line", { class: "seg" + (k === "torso" ? " tronco" : "") + lado + ((ex.dest || []).includes(k) ? " dest" : "") });
+  const dest = ex.dest || [], els = {};
+  PARTES.forEach(([k, , , larg]) => {
+    const longe = k !== "torso" && k.slice(-1) === "F";
+    els[k] = add("line", { "stroke-width": larg, class: "seg" + (longe ? " longe" : "") + (dest.includes(k) ? " dest" : "") });
   });
-  els.head = add("circle", { r: 7, class: "cabeca" });
-  if ((ex.dest || []).includes("hip")) els.hipDot = add("circle", { r: 4.5, class: "quadril" });
+  els.head = add("circle", { r: 7.6, class: "cabeca" });
+  if (dest.includes("hip")) els.hipDot = add("circle", { r: 4.8, class: "quadril" });
   const hA = quadrilDa(ex.a), hB = quadrilDa(ex.b);
+  const f = (n) => n.toFixed(1);
+  // Enquadramento automático: aproxima a câmera para o movimento ocupar o quadro (16:10), com o chão embaixo.
+  let bx0 = 999, bx1 = -999, by0 = 999;
+  for (let k = 0; k <= 1.001; k += 0.1) {
+    const J = cinematica(poseEntre(ex.a, ex.b, k), [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
+    for (const z of Object.values(J)) if (z) { bx0 = Math.min(bx0, z[0]); bx1 = Math.max(bx1, z[0]); by0 = Math.min(by0, z[1]); }
+  }
+  (ex.props || []).forEach((p) => { if (p.tipo === "degrau") { bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x + p.w); } });
+  const base = 118, alt = Math.max(base - (by0 - 14), (bx1 - bx0 + 30) * 0.625, 62), larg = alt * 1.6;
+  svg.setAttribute("viewBox", [(bx0 + bx1) / 2 - larg / 2, base - alt, larg, alt].map(f).join(" "));
   return (k) => {
     const J = cinematica(poseEntre(ex.a, ex.b, k), [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
+    let x0 = 999, x1 = -999, yMax = 0;
     PARTES.forEach(([key, de, ate]) => {
       const e = els[key], p = J[de], q = J[ate];
       if (!p || !q) { e.style.display = "none"; return; }
-      e.style.display = ""; e.setAttribute("x1", p[0].toFixed(1)); e.setAttribute("y1", p[1].toFixed(1)); e.setAttribute("x2", q[0].toFixed(1)); e.setAttribute("y2", q[1].toFixed(1));
+      e.style.display = ""; e.setAttribute("x1", f(p[0])); e.setAttribute("y1", f(p[1])); e.setAttribute("x2", f(q[0])); e.setAttribute("y2", f(q[1]));
+      for (const z of [p, q]) { x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); yMax = Math.max(yMax, z[1]); }
     });
-    els.head.setAttribute("cx", J.head[0].toFixed(1)); els.head.setAttribute("cy", J.head[1].toFixed(1));
-    if (els.hipDot) { els.hipDot.setAttribute("cx", J.hip[0].toFixed(1)); els.hipDot.setAttribute("cy", J.hip[1].toFixed(1)); }
+    els.head.setAttribute("cx", f(J.head[0])); els.head.setAttribute("cy", f(J.head[1]));
+    if (els.hipDot) { els.hipDot.setAttribute("cx", f(J.hip[0])); els.hipDot.setAttribute("cy", f(J.hip[1])); }
+    const alto = Math.max(0, 108 - yMax); // distância do chão: no salto a sombra encolhe
+    sombra.setAttribute("cx", f((x0 + x1) / 2)); sombra.setAttribute("rx", f(Math.max(10, (x1 - x0) / 2 + 8 - alto * 0.6)));
+    sombra.setAttribute("opacity", Math.max(0.05, 0.2 - alto * 0.01).toFixed(2));
   };
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -408,11 +435,18 @@ let bonecos = [], loopForca = 0;
 const vistos = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { e.target._visivel = e.isIntersecting; })) : null;
 function animarForca(ts) {
   bonecos.forEach((b) => {
-    if (!b.svg.isConnected || (vistos && !b.svg._visivel)) return;
-    const T = b.segure ? 3200 : 2800;
-    b.desenhar(0.5 - 0.5 * Math.cos(((ts + b.fase) % T) / T * 2 * Math.PI));
+    if (b.pausado || !b.svg.isConnected || (vistos && !b.svg._visivel)) return;
+    b.k = fase(b.ex, ts + b.fase);
+    b.desenhar(b.k);
+    b.scrub.value = Math.round(b.k * 1000);
   });
   loopForca = requestAnimationFrame(animarForca);
+}
+function pausarBoneco(i, pausar) {
+  const b = bonecos[i]; if (!b) return;
+  b.pausado = pausar;
+  b.botao.classList.toggle("pausado", pausar);
+  b.botao.setAttribute("aria-label", (pausar ? "Continuar" : "Pausar") + " a demonstração de " + b.ex.nome);
 }
 function renderForca(id) {
   const tr = FORCA.find((t) => t.id === id);
@@ -420,20 +454,30 @@ function renderForca(id) {
   $("#forcaFoco").textContent = tr.foco;
   $("#forcaLista").innerHTML = tr.ex.map((e, i) => `
     <div class="ex card">
-      <div class="ex-fig"><svg aria-hidden="true" data-ex="${i}"></svg>${e.segure ? `<span class="ex-segure">segure</span>` : ""}</div>
+      <button type="button" class="ex-fig" data-acao="forca-play" data-i="${i}">
+        <svg aria-hidden="true" data-ex="${i}"></svg>
+        ${e.segure ? `<span class="ex-tag">segure</span>` : e.ritmo === "salto" ? `<span class="ex-tag">salto</span>` : ""}
+        <span class="ex-play" aria-hidden="true"></span>
+      </button>
+      <input class="ex-scrub" type="range" min="0" max="1000" value="0" data-i="${i}" aria-label="Ver o movimento de ${esc(e.nome)} quadro a quadro">
       <div class="ex-txt">
         <div class="ex-num">${i + 1}</div>
         <h3>${esc(e.nome)}</h3>
-        <span class="ex-reps">${esc(e.reps)}</span>
-        <p>${esc(e.dica)}</p>
+        <p class="ex-musc">${esc(e.musc)}</p>
+        <div class="ex-presc"><span><b>2 a 3</b> séries</span><span><b>${esc(e.reps)}</b></span><span><b>30 s a 1 min</b> de intervalo</span></div>
+        <p class="ex-dica">${esc(e.dica)}</p>
         <details><summary>Como fazer</summary><ol>${e.passos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol><p class="ex-evite"><b>Evite:</b> ${esc(e.evite)}</p></details>
       </div>
     </div>`).join("");
-  bonecos = $$("#forcaLista svg").map((svg) => {
-    const ex = tr.ex[+svg.dataset.ex], desenhar = montarBoneco(svg, ex);
-    desenhar(semMovimento ? 1 : 0);
+  bonecos = $$("#forcaLista .ex").map((card, i) => {
+    const svg = $("svg", card), ex = tr.ex[i], desenhar = montarBoneco(svg, ex);
+    const b = { svg, ex, desenhar, k: 0, fase: i * 450, scrub: $(".ex-scrub", card), botao: $(".ex-fig", card), pausado: false };
     if (vistos) vistos.observe(svg); else svg._visivel = true;
-    return { svg, desenhar, segure: ex.segure, fase: +svg.dataset.ex * 350 };
+    return b;
+  });
+  bonecos.forEach((b, i) => {
+    if (semMovimento) { b.k = 1; b.desenhar(1); b.scrub.value = 1000; pausarBoneco(i, true); }
+    else { b.desenhar(0); pausarBoneco(i, false); }
   });
   if (!semMovimento && !loopForca) loopForca = requestAnimationFrame(animarForca);
 }
@@ -532,6 +576,7 @@ document.addEventListener("click", (ev) => {
     case "salvar-email": salvarEmail(); break;
     case "fechar": fecharModal(); break;
     case "forca-tab": renderForca(el.dataset.id); break;
+    case "forca-play": { const b = bonecos[+el.dataset.i]; if (b) pausarBoneco(+el.dataset.i, !b.pausado); break; }
     case "fechar-fundo": if (ev.target === el) fecharModal(); break;
   }
 });
@@ -540,6 +585,11 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharModa
 // ===== Início =====
 renderNiveis($("#niveisLanding"), null);
 renderForca("A");
+$("#forcaLista").addEventListener("input", (ev) => {
+  const i = +ev.target.dataset.i, b = bonecos[i];
+  if (!b || !ev.target.classList.contains("ex-scrub")) return;
+  pausarBoneco(i, true); b.k = ev.target.value / 1000; b.desenhar(b.k);
+});
 if (CLUBE_STRAVA) { const l = $("#linkClube"); l.href = CLUBE_STRAVA; l.textContent = "Entrar no clube →"; }
 if (token) abrirPainel(); else mostrar("telaLanding");
 })();
