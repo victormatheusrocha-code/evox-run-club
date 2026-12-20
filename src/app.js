@@ -253,27 +253,39 @@ function renderPainel() {
     : expirou ? `O prazo do seu desconto terminou em ${prazo.texto}. A assessoria continua de portas abertas para você.`
     : `Seu desconto de <b>${desc}%</b> vale até <b>${prazo.texto}</b>${prazo.dias > 0 ? ` (${prazo.dias === 1 ? "falta 1 dia" : `faltam ${prazo.dias} dias`})` : " (último dia)"}.`;
 
-  $("#calendario").innerHTML = SEMANAS.map((s, i) => {
-    const sem = i + 1;
-    const ts = TREINOS.filter((t) => t.semana === sem);
+  $("#calendario").innerHTML = FASES.map((fz) => {
+    const ts = TREINOS.filter((t) => t.fase === fz.n);
     const fs = ts.filter((t) => feitos.has(t.id)).length;
-    return `<div class="semana">
-      <div class="semana-cab"><h3>Semana ${sem}</h3><span>${fs}/3</span></div>
+    const livre = faseLiberada(fz.n, feitos), completa = fs === ts.length;
+    const st = completa ? `<span class="fase-st ok">✓ Concluída</span>`
+      : livre ? `<span class="fase-st">${fs}/${ts.length}</span>`
+      : `<span class="fase-st tranca">🔒 Conclua a fase ${fz.n - 1} para liberar</span>`;
+    return `<div class="fase ${livre ? "" : "trancada"} ${completa ? "completa" : ""}">
+      <div class="fase-cab"><div><span class="fase-n eu">Fase ${fz.n}</span><h3>${esc(fz.nome)}</h3></div>${st}</div>
+      ${fz.semanas.map((sem) => {
+        const s = SEMANAS[sem - 1], tw = ts.filter((t) => t.semana === sem);
+        return `<div class="semana">
+      <div class="semana-cab"><h4>Semana ${sem}</h4><span>${tw.filter((t) => feitos.has(t.id)).length}/3</span></div>
       ${s.nota ? `<p class="semana-nota">${esc(s.nota)}</p>` : ""}
-      <div class="dias">${ts.map((t) => `
+      <div class="dias">${tw.map((t) => `
         <button class="dia ${t.dia} ${feitos.has(t.id) ? "feito" : ""}" data-treino="${t.id}">
-          <span class="selo">✓</span>
-          <span class="d">${t.diaNome}</span>
+          <span class="selo">${feitos.has(t.id) || livre ? "✓" : "🔒"}</span>
+          <span class="d">${t.diaNome} · ${esc(t.tipoCurto)}</span>
           <span class="n">${esc(t.nome)}</span>
           <span class="o">${esc(t.principal)}</span>
           <span class="med">${t.medida}</span>
         </button>`).join("")}
       </div></div>`;
+      }).join("")}
+    </div>`;
   }).join("");
 
   const posts = estado.posts || [];
   $("#listaPosts").innerHTML = posts.map((p) => `<li><span>${esc(p.url)}</span><span class="st ${esc(p.status)}">${esc(p.status)}</span></li>`).join("");
 }
+
+// A fase n libera quando todos os treinos das fases anteriores estão feitos.
+function faseLiberada(n, feitos) { return TREINOS.every((t) => t.fase >= n || feitos.has(t.id)); }
 
 function fmtKm(v) { const n = Number(v) || 0; return n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }); }
 function kmPrevisto(id) { const m = id.match(/^s(\d)-sab$/); return m ? KM_SAB[+m[1] - 1] : null; }
@@ -281,24 +293,26 @@ function kmPrevisto(id) { const m = id.match(/^s(\d)-sab$/); return m ? KM_SAB[+
 function abrirTreino(id) {
   const t = TREINOS.find((x) => x.id === id);
   const feito = (estado.treinos || []).includes(id);
+  const livre = feito || faseLiberada(t.fase, new Set(estado.treinos || []));
   $("#modalRaiz").innerHTML = `
     <div class="modal-fundo" data-acao="fechar-fundo">
       <div class="modal" role="dialog" aria-modal="true">
         <button class="fechar" data-acao="fechar" aria-label="Fechar">×</button>
-        <div class="tag eu">Semana ${t.semana} · ${t.diaNome}</div>
+        <div class="tag eu">Fase ${t.fase} · Semana ${t.semana} · ${t.diaNome}</div>
         <h3 class="imp">${esc(t.nome)}</h3>
-        <span class="chip">${t.medida}</span>
+        <span class="chip">${esc(t.tipo)}</span> <span class="chip">${t.medida}</span>
         <div class="etapa"><b>Aquecimento</b>${esc(t.aquecimento)}</div>
         <div class="etapa principal"><b>Parte principal</b>${esc(t.principal)}</div>
         <div class="etapa"><b>Desaquecimento</b>${esc(t.desaquecimento)}</div>
         <div class="objetivo"><b>Objetivo:</b> ${esc(t.objetivo)}<br><b>Esforço:</b> ${esc(t.pse)}</div>
-        ${feito
+        ${!livre ? "" : feito
           ? (estado.km && estado.km[id] ? `<p class="lead" style="margin-top:12px;font-size:14px">Distância registrada: <b class="verde">${fmtKm(estado.km[id])} km</b></p>` : "")
           : `<div class="km-campo"><label for="kmFeito">Quantos km você fez? (opcional)</label>
              <input class="inp" id="kmFeito" inputmode="decimal" placeholder="Ex.: 3,5" value="${kmPrevisto(id) ? fmtKm(kmPrevisto(id)) : ""}">
              <small>${kmPrevisto(id) ? "Já preenchemos a distância prevista, com aquecimento e desaquecimento. Ajuste se fez diferente." : "Veja no relógio ou no app (Strava, por exemplo), contando caminhada e corrida."}</small></div>`}
+        ${livre ? "" : `<div class="aviso-tranca">🔒 <span>Este treino faz parte da <b>fase ${t.fase}</b>. Conclua todos os treinos da fase ${t.fase - 1} para liberar.</span></div>`}
         <div class="acoes">
-          ${feito
+          ${!livre ? `<button class="btn btn-escuro" data-acao="fechar">Entendi</button>` : feito
             ? `<button class="btn btn-verde" data-acao="card" data-treino="${id}">Gerar card para o story</button>
                <button class="btn btn-escuro" data-acao="desmarcar" data-treino="${id}">Desmarcar treino</button>`
             : `<button class="btn btn-verde" data-acao="marcar" data-treino="${id}">Concluí este treino ✓</button>`}
@@ -309,6 +323,8 @@ function abrirTreino(id) {
 function fecharModal() { $("#modalRaiz").innerHTML = ""; }
 
 async function marcar(id, feito) {
+  const tr = TREINOS.find((x) => x.id === id);
+  if (feito && !faseLiberada(tr.fase, new Set(estado.treinos || []))) { toast(`🔒 Conclua a fase ${tr.fase - 1} para liberar este treino.`); return; }
   const btn = $(`[data-acao="${feito ? "marcar" : "desmarcar"}"]`);
   if (btn) btn.disabled = true;
   try {
@@ -320,11 +336,14 @@ async function marcar(id, feito) {
         if (!(km > 0 && km <= 50)) { toast("Distância inválida. Use km, por exemplo 3,5."); if (btn) btn.disabled = false; return; }
       }
     }
+    const antes = new Set(estado.treinos || []);
     estado = await rpc("c5k_marcar_treino", { p_token: token, p_treino: id, p_feito: feito, p_km: km });
     renderPainel();
     if (feito) {
+      const depois = new Set(estado.treinos || []);
+      const nova = FASES.find((fz) => fz.n > 1 && !faseLiberada(fz.n, antes) && faseLiberada(fz.n, depois));
       const prox = NIVEIS.find((x) => (estado.pontos || 0) < x.pontos);
-      toast(prox ? `+10 pontos! 🔥 Faltam ${prox.pontos - estado.pontos} para ${prox.desconto}%.` : "+10 pontos! 🔥 Desconto máximo garantido.");
+      if (nova) toast(`🔓 Fase ${nova.n} liberada: ${nova.nome}! +10 pontos.`); else toast(prox ? `+10 pontos! 🔥 Faltam ${prox.pontos - estado.pontos} para ${prox.desconto}%.` : "+10 pontos! 🔥 Desconto máximo garantido.");
       abrirTreino(id);
     }
     else fecharModal();

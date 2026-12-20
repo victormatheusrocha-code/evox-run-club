@@ -6,51 +6,60 @@ const AQ_DIST = "400 metros de caminhada moderada.";
 const DQ_DIST = "400 metros de caminhada leve.";
 
 const TIPOS = {
-  ter: { dia: "Terça", nome: "Corrida leve em trechos", medida: "Por tempo" },
-  qui: { dia: "Quinta", nome: "Corrida forte (tiros)", medida: "Por tempo" },
-  sab: { dia: "Sábado", nome: "Corrida leve por distância", medida: "Por distância" },
+  ter: { dia: "Terça", tipo: "Corrida leve em trechos", curto: "Leve em trechos", medida: "Por tempo" },
+  qui: { dia: "Quinta", tipo: "Corrida forte (tiros)", curto: "Tiros", medida: "Por tempo" },
+  sab: { dia: "Sábado", tipo: "Corrida leve por distância", curto: "Distância", medida: "Por distância" },
 };
+
+// Fases: cada uma tem 2 semanas. A fase seguinte libera quando todos os
+// treinos das fases anteriores estão marcados (como num jogo).
+const FASES = [
+  { n: 1, nome: "Primeiros passos", semanas: [1, 2] },
+  { n: 2, nome: "Ganhando fôlego", semanas: [3, 4] },
+  { n: 3, nome: "Correndo de verdade", semanas: [5, 6] },
+  { n: 4, nome: "Rumo aos 5 km", semanas: [7, 8] },
+];
 
 const SEMANAS = [
   {
-    ter: { principal: "Corra 1 minuto e caminhe 2 minutos. Repita 6 vezes.", objetivo: "Correr 1 minuto sem parar, num ritmo em que dá para conversar.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto e 30 segundos. Repita 6 vezes.", objetivo: "Sentir o corpo acelerar sem chegar ao máximo.", pse: "PSE 6–7 nos tiros" },
-    sab: { principal: "Corra 200 metros e caminhe 200 metros. Repita 6 vezes.", objetivo: "Completar 1,2 km de corrida no total, sempre leve.", pse: "PSE 3–4" },
+    ter: { titulo: "O primeiro minuto", principal: "Corra 1 minuto e caminhe 2 minutos. Repita 6 vezes.", objetivo: "Correr 1 minuto sem parar, num ritmo em que dá para conversar.", pse: "PSE 3–4" },
+    qui: { titulo: "Primeiros tiros", principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto e 30 segundos. Repita 6 vezes.", objetivo: "Sentir o corpo acelerar sem chegar ao máximo.", pse: "PSE 6–7 nos tiros" },
+    sab: { titulo: "Seu primeiro 1,2 km", principal: "Corra 200 metros e caminhe 200 metros. Repita 6 vezes.", objetivo: "Completar 1,2 km de corrida no total, sempre leve.", pse: "PSE 3–4" },
   },
   {
-    ter: { principal: "Corra 2 minutos e caminhe 2 minutos. Repita 4 vezes.", objetivo: "Dobrar o tempo de cada trecho de corrida.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto e 30 segundos. Repita 8 vezes.", objetivo: "Manter o mesmo ritmo do primeiro ao último tiro.", pse: "PSE 6–7 nos tiros" },
-    sab: { principal: "Corra 300 metros e caminhe 200 metros. Repita 5 vezes.", objetivo: "Completar 1,5 km de corrida no total.", pse: "PSE 3–4" },
+    ter: { titulo: "Dobrando a dose", principal: "Corra 2 minutos e caminhe 2 minutos. Repita 4 vezes.", objetivo: "Dobrar o tempo de cada trecho de corrida.", pse: "PSE 3–4" },
+    qui: { titulo: "Oito tiros", principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto e 30 segundos. Repita 8 vezes.", objetivo: "Manter o mesmo ritmo do primeiro ao último tiro.", pse: "PSE 6–7 nos tiros" },
+    sab: { titulo: "Rumo ao 1,5 km", principal: "Corra 300 metros e caminhe 200 metros. Repita 5 vezes.", objetivo: "Completar 1,5 km de corrida no total.", pse: "PSE 3–4" },
   },
   {
-    ter: { principal: "Corra 2 minutos e caminhe 1 minuto e 30 segundos. Repita 5 vezes.", objetivo: "Correr com menos tempo de caminhada entre os trechos.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto e 30 segundos. Repita 10 vezes.", objetivo: "Completar 10 tiros com boa postura até o final.", pse: "PSE 6–7 nos tiros" },
-    sab: { principal: "Corra 500 metros e caminhe 200 metros. Repita 4 vezes.", objetivo: "Completar 2 km de corrida no total.", pse: "PSE 3–4" },
+    ter: { titulo: "Menos pausa, mais corrida", principal: "Corra 2 minutos e caminhe 1 minuto e 30 segundos. Repita 5 vezes.", objetivo: "Correr com menos tempo de caminhada entre os trechos.", pse: "PSE 3–4" },
+    qui: { titulo: "Dez tiros", principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto e 30 segundos. Repita 10 vezes.", objetivo: "Completar 10 tiros com boa postura até o final.", pse: "PSE 6–7 nos tiros" },
+    sab: { titulo: "Dois quilômetros", principal: "Corra 500 metros e caminhe 200 metros. Repita 4 vezes.", objetivo: "Completar 2 km de corrida no total.", pse: "PSE 3–4" },
   },
   {
-    ter: { principal: "Corra 3 minutos e caminhe 1 minuto e 30 segundos. Repita 4 vezes.", objetivo: "Correr 3 minutos seguidos sem perder o fôlego.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto. Repita 10 vezes.", objetivo: "Recuperar em menos tempo entre um tiro e outro.", pse: "PSE 6–7 nos tiros" },
-    sab: { principal: "Corra 800 metros e caminhe 200 metros. Repita 3 vezes.", objetivo: "Completar 2,4 km de corrida no total.", pse: "PSE 3–4" },
+    ter: { titulo: "Três minutos de fôlego", principal: "Corra 3 minutos e caminhe 1 minuto e 30 segundos. Repita 4 vezes.", objetivo: "Correr 3 minutos seguidos sem perder o fôlego.", pse: "PSE 3–4" },
+    qui: { titulo: "Recuperação mais curta", principal: "Corra 30 segundos em ritmo forte (tiro) e caminhe 1 minuto. Repita 10 vezes.", objetivo: "Recuperar em menos tempo entre um tiro e outro.", pse: "PSE 6–7 nos tiros" },
+    sab: { titulo: "Trechos de 800 metros", principal: "Corra 800 metros e caminhe 200 metros. Repita 3 vezes.", objetivo: "Completar 2,4 km de corrida no total.", pse: "PSE 3–4" },
   },
   {
-    ter: { principal: "Corra 4 minutos e 30 segundos e caminhe 1 minuto e 30 segundos. Repita 3 vezes.", objetivo: "Trechos mais longos, mantendo a respiração tranquila.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro), depois 30 segundos de corrida leve e 30 segundos de caminhada. Repita 10 vezes.", objetivo: "Começar a trocar parte da caminhada por corrida leve.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
-    sab: { principal: "Corra 1 km e caminhe 200 metros. Repita 3 vezes.", objetivo: "Correr 1 km inteiro sem parar, 3 vezes.", pse: "PSE 3–4" },
+    ter: { titulo: "Trechos longos", principal: "Corra 4 minutos e 30 segundos e caminhe 1 minuto e 30 segundos. Repita 3 vezes.", objetivo: "Trechos mais longos, mantendo a respiração tranquila.", pse: "PSE 3–4" },
+    qui: { titulo: "Tiro, trote e caminhada", principal: "Corra 30 segundos em ritmo forte (tiro), depois 30 segundos de corrida leve e 30 segundos de caminhada. Repita 10 vezes.", objetivo: "Começar a trocar parte da caminhada por corrida leve.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
+    sab: { titulo: "Um quilômetro inteiro", principal: "Corra 1 km e caminhe 200 metros. Repita 3 vezes.", objetivo: "Correr 1 km inteiro sem parar, 3 vezes.", pse: "PSE 3–4" },
   },
   {
-    ter: { principal: "Corra 6 minutos e caminhe 1 minuto. Repita 3 vezes.", objetivo: "Só 1 minuto de caminhada entre trechos de 6 minutos.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e 1 minuto em corrida leve. Repita 10 vezes, sem caminhar entre os tiros.", objetivo: "15 minutos correndo, alternando corrida forte e corrida leve.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
-    sab: { principal: "Corra 2 km, caminhe 200 metros e corra mais 1,5 km.", objetivo: "Completar 3,5 km de corrida com uma única pausa.", pse: "PSE 3–4" },
+    ter: { titulo: "Seis minutos seguidos", principal: "Corra 6 minutos e caminhe 1 minuto. Repita 3 vezes.", objetivo: "Só 1 minuto de caminhada entre trechos de 6 minutos.", pse: "PSE 3–4" },
+    qui: { titulo: "Quinze minutos correndo", principal: "Corra 30 segundos em ritmo forte (tiro) e 1 minuto em corrida leve. Repita 10 vezes, sem caminhar entre os tiros.", objetivo: "15 minutos correndo, alternando corrida forte e corrida leve.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
+    sab: { titulo: "3,5 km com uma pausa", principal: "Corra 2 km, caminhe 200 metros e corra mais 1,5 km.", objetivo: "Completar 3,5 km de corrida com uma única pausa.", pse: "PSE 3–4" },
   },
   {
-    ter: { principal: "Corra 10 minutos e caminhe 1 minuto. Repita 2 vezes.", objetivo: "Correr 10 minutos seguidos, duas vezes.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e 1 minuto em corrida leve. Repita 12 vezes, sem caminhar entre os tiros.", objetivo: "18 minutos correndo, alternando corrida forte e corrida leve.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
-    sab: { principal: "Corra 4 km sem parar.", objetivo: "Completar 4 km contínuos, num ritmo em que dá para conversar.", pse: "PSE 3–4" },
+    ter: { titulo: "Dez minutos sem parar", principal: "Corra 10 minutos e caminhe 1 minuto. Repita 2 vezes.", objetivo: "Correr 10 minutos seguidos, duas vezes.", pse: "PSE 3–4" },
+    qui: { titulo: "Doze tiros", principal: "Corra 30 segundos em ritmo forte (tiro) e 1 minuto em corrida leve. Repita 12 vezes, sem caminhar entre os tiros.", objetivo: "18 minutos correndo, alternando corrida forte e corrida leve.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
+    sab: { titulo: "4 km sem parar", principal: "Corra 4 km sem parar.", objetivo: "Completar 4 km contínuos, num ritmo em que dá para conversar.", pse: "PSE 3–4" },
   },
   {
     nota: "Terça e quinta ficam mais curtas para você chegar descansado ao sábado.",
-    ter: { principal: "Corra 20 minutos sem parar.", objetivo: "20 minutos contínuos, bem confortável.", pse: "PSE 3–4" },
-    qui: { principal: "Corra 30 segundos em ritmo forte (tiro) e 1 minuto em corrida leve. Repita 6 vezes.", objetivo: "Deixar as pernas soltas para o sábado.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
+    ter: { titulo: "Vinte minutos", principal: "Corra 20 minutos sem parar.", objetivo: "20 minutos contínuos, bem confortável.", pse: "PSE 3–4" },
+    qui: { titulo: "Pernas soltas", principal: "Corra 30 segundos em ritmo forte (tiro) e 1 minuto em corrida leve. Repita 6 vezes.", objetivo: "Deixar as pernas soltas para o sábado.", pse: "PSE 6–7 nos tiros e 3–4 na corrida leve" },
     sab: { titulo: "Seus primeiros 5 km", principal: "Corra 5 km sem caminhar.", objetivo: "Completar os 5 km. Comece mais devagar do que você acha que precisa: o ritmo certo é o que dá para manter até o fim.", pse: "Corrida leve (PSE 3–4) no começo e, se estiver bem, corrida moderada (PSE 5) no último quilômetro" },
   },
 ];
@@ -67,7 +76,10 @@ SEMANAS.forEach((s, i) => {
       semana: i + 1,
       dia: d,
       diaNome: TIPOS[d].dia,
-      nome: t.titulo || TIPOS[d].nome,
+      nome: t.titulo,
+      tipo: TIPOS[d].tipo,
+      tipoCurto: TIPOS[d].curto,
+      fase: Math.ceil((i + 1) / 2),
       medida: TIPOS[d].medida,
       aquecimento: dist ? AQ_DIST : AQ_TEMPO,
       principal: t.principal,

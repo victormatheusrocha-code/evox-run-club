@@ -100,8 +100,22 @@ textarea.inp{min-height:80px;resize:vertical}
 
 /* calendário */
 .semana{margin-bottom:18px}
+.semana:last-child{margin-bottom:0}
+.fase{border:1.5px solid var(--cinza2);border-radius:calc(var(--raio) + 6px);padding:16px;margin-bottom:16px;background:linear-gradient(180deg,#0d0d0d,#000)}
+.fase.completa{border-color:rgba(199,239,8,.45)}
+.fase-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.fase-n{font-size:11px;color:var(--verde)}
+.fase-cab h3{font-family:"Archivo Black",sans-serif;font-size:20px;text-transform:uppercase;line-height:1.1}
+.fase-st{font-size:12px;font-weight:700;color:var(--texto2);background:var(--cinza);border:1px solid var(--cinza2);border-radius:99px;padding:5px 10px}
+.fase-st.ok{color:#000;background:var(--verde);border-color:var(--verde)}
+.fase-st.tranca{color:var(--off)}
+.fase.trancada .fase-n{color:var(--texto2)}
+.fase.trancada .dia:not(.feito){opacity:.5;border-style:dashed}
+.fase.trancada .dia:not(.feito) .selo{display:flex;background:var(--cinza2);color:var(--off);font-size:11px}
+.fase.trancada .dia .med{color:var(--texto2)}
+.aviso-tranca{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--cinza);border:1px dashed #555;font-size:14px;color:var(--off)}
 .semana-cab{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.semana-cab h3{font-family:"Michroma",sans-serif;font-size:15px;letter-spacing:.06em}
+.semana-cab h3,.semana-cab h4{font-family:"Michroma",sans-serif;font-size:15px;letter-spacing:.06em}
 .semana-cab span{font-size:12px;color:var(--texto2)}
 .semana-nota{font-size:13px;color:var(--texto2);margin:-4px 0 10px}
 .dias{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -255,3 +269,16 @@ footer p{margin-bottom:4px}
   .hero .brilho{right:auto;left:50%;transform:translateX(-50%);bottom:-200px;width:520px;height:520px}
 }
 .dica{display:block;color:var(--texto2);font-size:12px;margin-top:6px}.aviso-email{margin:16px 0;border-color:var(--verde)}.aviso-email h3{margin-bottom:6px}.aviso-email p{color:var(--texto2);font-size:14px}.linha-email{display:flex;gap:8px;margin-top:12px}.linha-email .inp{flex:1;min-width:0}
+
+/* fases na landing */
+.sub-tit{font-family:"Archivo Black",sans-serif;text-transform:uppercase;font-size:20px;margin:34px 0 6px}
+.fases-trilha{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;counter-reset:f;margin-top:14px}
+@media(max-width:640px){.fases-trilha{grid-template-columns:1fr 1fr}}
+.fases-trilha li{position:relative;background:var(--cinza);border:1.5px dashed #444;border-radius:var(--raio);padding:14px;display:flex;flex-direction:column;gap:2px}
+.fases-trilha li::after{content:"🔒";position:absolute;top:12px;right:12px;font-size:14px}
+.fases-trilha li.on{border:1.5px solid var(--verde)}
+.fases-trilha li.on::after{content:"▶";color:var(--verde)}
+.fases-trilha b{font-family:"Michroma",sans-serif;font-size:11px;letter-spacing:.06em;color:var(--verde);text-transform:uppercase}
+.fases-trilha li:not(.on) b{color:var(--texto2)}
+.fases-trilha span{font-weight:800;font-size:15px;line-height:1.2}
+.fases-trilha small{font-size:12px;color:var(--texto2)}
