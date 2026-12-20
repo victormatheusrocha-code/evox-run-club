@@ -13,6 +13,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;500;600;700;800&family=Michroma&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script>
+// Tema antes de desenhar a página (evita piscar): auto = claro das 6h às 18h, escuro à noite.
+(function () {
+  var e = "auto"; try { e = localStorage.getItem("evox5k_tema") || "auto"; } catch (_) {}
+  var h = new Date().getHours();
+  document.documentElement.dataset.tema = e === "auto" ? (h >= 6 && h < 18 ? "claro" : "escuro") : e;
+  document.documentElement.dataset.temaEscolha = e;
+})();
+</script>
 </head>
 <body>
 
@@ -23,6 +32,7 @@
       <span class="l2">RUNNING CLUB.</span>
     </a>
     <div class="topo-acoes">
+      <button class="tema-btn" id="btnTema" data-acao="tema" aria-label="Mudar o tema do site" title="Tema do site"><span class="tema-ico" aria-hidden="true"></span></button>
       <button class="btn btn-borda btn-peq hidden" id="btnEntrar" data-acao="entrar">Já tenho cadastro</button>
       <button class="btn btn-escuro btn-peq hidden" id="btnSair" data-acao="sair">Sair</button>
     </div>

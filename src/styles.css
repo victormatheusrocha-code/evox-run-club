@@ -282,3 +282,46 @@ footer p{margin-bottom:4px}
 .fases-trilha li:not(.on) b{color:var(--texto2)}
 .fases-trilha span{font-weight:800;font-size:15px;line-height:1.2}
 .fases-trilha small{font-size:12px;color:var(--texto2)}
+
+/* ===== temas: claro (dia) e escuro (grafite, noite) ===== */
+.tema-btn{width:38px;height:38px;border-radius:50%;border:1.5px solid #3a3a3a;display:grid;place-items:center;font-size:17px;line-height:1;color:#fff;background:transparent}
+.tema-btn:hover{border-color:var(--verde)}
+html[data-tema-escolha="auto"] .tema-ico::before{content:"◐"}
+html[data-tema-escolha="claro"] .tema-ico::before{content:"☀️"}
+html[data-tema-escolha="escuro"] .tema-ico::before{content:"🌙"}
+/* o topo e a abertura ficam sempre pretos: é a cara da marca */
+.hero,.topo{--preto:#000;--branco:#fff;--off:#eceae6;--cinza:#1a1a1a;--cinza2:#2a2a2a;--texto2:#a8a8a3}
+.hero{background:#000;color:#fff}
+
+html[data-tema="escuro"]{--preto:#1e1f23;--cinza:#292a2f;--cinza2:#3b3c43;--texto2:#adaea9}
+html[data-tema="escuro"] body{background:#1e1f23}
+html[data-tema="escuro"] .chip,html[data-tema="escuro"] .ex-presc span,html[data-tema="escuro"] .icones div,html[data-tema="escuro"] .lt-ico,html[data-tema="escuro"] .inp,html[data-tema="escuro"] .termo,html[data-tema="escuro"] .fase{background:#232428}
+html[data-tema="escuro"] .hero .chip{background:#0b0b0b}
+html[data-tema="escuro"] .modal{background:#24252a}
+
+html[data-tema="claro"]{--preto:#f3f2ee;--branco:#141414;--off:#2b2b2b;--cinza:#fff;--cinza2:#e3e1db;--texto2:#66665f}
+html[data-tema="claro"] body{background:#f3f2ee;color:#141414}
+html[data-tema="claro"] .topo{color:#fff}
+html[data-tema="claro"] :is(.verde,.tag,.num,.fase-n,.dia .med,.ex-musc,.ex summary,.linha-tempo b,.forca-tabs button.on b,.codigo,.link-ja,.fases-trilha b){color:#5a7200}
+html[data-tema="claro"] .stat .verde{color:#5a7200}
+html[data-tema="claro"] .hero :is(.verde,h1 span,.link-ja,.tag){color:var(--verde)!important}
+html[data-tema="claro"] .chip{background:#fff;color:#333}
+html[data-tema="claro"] .hero .chip{background:#0b0b0b;color:#ddd}
+html[data-tema="claro"] .ex-presc span{background:#f6f5f1;color:#444}
+html[data-tema="claro"] :is(.ex-presc b,.linha-tempo li.agora b){color:#141414}
+html[data-tema="claro"] :is(.ex-dica,.ex ol,.icones p,.linha-tempo p){color:#3a3a36}
+html[data-tema="claro"] :is(.icones div,.lt-ico){background:#f6f5f1}
+html[data-tema="claro"] .inp{background:#fff;color:#141414}
+html[data-tema="claro"] .termo{background:#fff;color:#444}
+html[data-tema="claro"] .fase{background:#fbfaf7}
+html[data-tema="claro"] .modal{background:#fff}
+html[data-tema="claro"] :is(.dia.feito,.objetivo,.nivel.on,.forca-tabs button.on,.dica-ico,.linha-tempo li.agora .lt-ico,.ok){background:#f0f8d0}
+html[data-tema="claro"] .dica-ico{border-color:#d6e98a}
+html[data-tema="claro"] :is(.dia.feito,.nivel.on,.forca-tabs button.on,.fases-trilha li.on){border-color:#a9c900}
+html[data-tema="claro"] .fase.trancada .dia:not(.feito) .selo{background:#ecebe6}
+html[data-tema="claro"] .fases-trilha li{border-color:#cfccc4}
+html[data-tema="claro"] .dica-alerta{background:#fff3ef;border-color:#f3c3b6}
+html[data-tema="claro"] .dica-alerta .dica-ico{background:#ffe4dc;border-color:#f3c3b6}
+html[data-tema="claro"] .dica-alerta .icones div{border-color:#f3d3ca}
+html[data-tema="claro"] .ex-musc::before{box-shadow:none}
+html[data-tema="claro"] .toast{box-shadow:0 8px 30px rgba(0,0,0,.18)}

@@ -90,6 +90,7 @@ function passo(n) {
 }
 
 function toast(msg) {
+  document.querySelectorAll(".toast").forEach((x) => x.remove());
   const t = document.createElement("div");
   t.className = "toast"; t.textContent = msg;
   document.body.appendChild(t);
@@ -286,6 +287,21 @@ function renderPainel() {
 
 // A fase n libera quando todos os treinos das fases anteriores estão feitos.
 function faseLiberada(n, feitos) { return TREINOS.every((t) => t.fase >= n || feitos.has(t.id)); }
+
+// ===== Tema: automático (claro de dia, escuro à noite), claro ou escuro =====
+const TEMA_KEY = "evox5k_tema";
+function aplicarTema() {
+  const e = localStorage.getItem(TEMA_KEY) || "auto", h = new Date().getHours();
+  document.documentElement.dataset.temaEscolha = e;
+  document.documentElement.dataset.tema = e === "auto" ? (h >= 6 && h < 18 ? "claro" : "escuro") : e;
+}
+function trocarTema() {
+  const ordem = ["auto", "claro", "escuro"], atual = localStorage.getItem(TEMA_KEY) || "auto";
+  const prox = ordem[(ordem.indexOf(atual) + 1) % 3];
+  localStorage.setItem(TEMA_KEY, prox); aplicarTema();
+  toast({ auto: "◐ Automático: claro de dia, escuro à noite", claro: "☀️ Tema claro", escuro: "🌙 Tema escuro" }[prox]);
+}
+setInterval(aplicarTema, 60000);
 
 function fmtKm(v) { const n = Number(v) || 0; return n.toLocaleString("pt-BR", { maximumFractionDigits: 1 }); }
 function kmPrevisto(id) { const m = id.match(/^s(\d)-sab$/); return m ? KM_SAB[+m[1] - 1] : null; }
@@ -587,6 +603,7 @@ document.addEventListener("click", (ev) => {
     case "finalizar": finalizar(); break;
     case "ir-painel": abrirPainel(); break;
     case "fazer-login": fazerLogin(); break;
+    case "tema": trocarTema(); break;
     case "sair": if (confirm("Sair deste celular? Para voltar, é só digitar seu WhatsApp.")) { localStorage.removeItem(TOKEN_KEY); token = null; estado = null; mostrar("telaLanding"); } break;
     case "marcar": marcar(el.dataset.treino, true); break;
     case "desmarcar": marcar(el.dataset.treino, false); break;
