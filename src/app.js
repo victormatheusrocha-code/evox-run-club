@@ -349,6 +349,95 @@ async function enviarPost() {
   } catch (err) { $("#erroPost").textContent = err.message; }
 }
 
+// ===== Fortalecimento: bonequinhos animados =====
+const SEG = { torso: 34, up: 17, fore: 16, thigh: 24, shin: 24, foot: 9, head: 10 };
+const PARTES = [ // ordem de desenho: lado de longe, tronco, lado de perto
+  ["upF", "neck", "elbowF"], ["foreF", "elbowF", "handF"], ["thighF", "hip", "kneeF"], ["shinF", "kneeF", "ankleF"], ["footF", "ankleF", "toeF"],
+  ["torso", "hip", "neck"],
+  ["thighN", "hip", "kneeN"], ["shinN", "kneeN", "ankleN"], ["footN", "ankleN", "toeN"], ["upN", "neck", "elbowN"], ["foreN", "elbowN", "handN"],
+];
+const SVGNS = "http://www.w3.org/2000/svg";
+const ponta = (p, ang, len) => (p && ang != null ? [p[0] + Math.sin(ang * Math.PI / 180) * len, p[1] + Math.cos(ang * Math.PI / 180) * len] : null);
+function cinematica(P, hip) {
+  const J = { hip };
+  J.neck = ponta(hip, P.t, SEG.torso);
+  J.head = ponta(J.neck, P.h ?? P.t, SEG.head);
+  for (const s of ["N", "F"]) {
+    const a = P["a" + s], l = P["l" + s];
+    J["elbow" + s] = ponta(J.neck, a[0], SEG.up); J["hand" + s] = ponta(J["elbow" + s], a[1], SEG.fore);
+    J["knee" + s] = ponta(hip, l[0], SEG.thigh); J["ankle" + s] = ponta(J["knee" + s], l[1], SEG.shin); J["toe" + s] = ponta(J["ankle" + s], l[2], SEG.foot);
+  }
+  return J;
+}
+function quadrilDa(P) { const J = cinematica(P, [0, 0]), [n, x, y] = P.fix; return [x - J[n][0], y - J[n][1]]; }
+const mistura = (x, y, k) => (x == null || y == null ? (k < 0.5 ? x : y) : x + (y - x) * k);
+function poseEntre(A, B, k) {
+  const P = { t: mistura(A.t, B.t, k), h: A.h == null ? undefined : mistura(A.h, B.h, k) };
+  for (const c of ["aN", "aF", "lN", "lF"]) P[c] = A[c].map((v, i) => mistura(v, B[c][i], k));
+  return P;
+}
+function montarBoneco(svg, ex) {
+  svg.setAttribute("viewBox", ex.vb || "0 0 160 120");
+  const add = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+  add("line", { x1: 6, y1: 111.5, x2: 154, y2: 111.5, class: "chao" });
+  (ex.props || []).forEach((p) => {
+    if (p.tipo === "parede") add("line", { x1: p.x, y1: 6, x2: p.x, y2: 111.5, class: "prop" });
+    if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 2, class: "prop" });
+  });
+  const els = {};
+  PARTES.forEach(([k]) => {
+    const lado = k !== "torso" && k.slice(-1) === "F" ? " longe" : "";
+    els[k] = add("line", { class: "seg" + (k === "torso" ? " tronco" : "") + lado + ((ex.dest || []).includes(k) ? " dest" : "") });
+  });
+  els.head = add("circle", { r: 7, class: "cabeca" });
+  if ((ex.dest || []).includes("hip")) els.hipDot = add("circle", { r: 4.5, class: "quadril" });
+  const hA = quadrilDa(ex.a), hB = quadrilDa(ex.b);
+  return (k) => {
+    const J = cinematica(poseEntre(ex.a, ex.b, k), [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
+    PARTES.forEach(([key, de, ate]) => {
+      const e = els[key], p = J[de], q = J[ate];
+      if (!p || !q) { e.style.display = "none"; return; }
+      e.style.display = ""; e.setAttribute("x1", p[0].toFixed(1)); e.setAttribute("y1", p[1].toFixed(1)); e.setAttribute("x2", q[0].toFixed(1)); e.setAttribute("y2", q[1].toFixed(1));
+    });
+    els.head.setAttribute("cx", J.head[0].toFixed(1)); els.head.setAttribute("cy", J.head[1].toFixed(1));
+    if (els.hipDot) { els.hipDot.setAttribute("cx", J.hip[0].toFixed(1)); els.hipDot.setAttribute("cy", J.hip[1].toFixed(1)); }
+  };
+}
+const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let bonecos = [], loopForca = 0;
+const vistos = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { e.target._visivel = e.isIntersecting; })) : null;
+function animarForca(ts) {
+  bonecos.forEach((b) => {
+    if (!b.svg.isConnected || (vistos && !b.svg._visivel)) return;
+    const T = b.segure ? 3200 : 2800;
+    b.desenhar(0.5 - 0.5 * Math.cos(((ts + b.fase) % T) / T * 2 * Math.PI));
+  });
+  loopForca = requestAnimationFrame(animarForca);
+}
+function renderForca(id) {
+  const tr = FORCA.find((t) => t.id === id);
+  $("#forcaTabs").innerHTML = FORCA.map((t) => `<button type="button" class="${t.id === id ? "on" : ""}" data-acao="forca-tab" data-id="${t.id}" aria-pressed="${t.id === id}"><b>Treino ${t.id}</b><span>${esc(t.nome)}</span></button>`).join("");
+  $("#forcaFoco").textContent = tr.foco;
+  $("#forcaLista").innerHTML = tr.ex.map((e, i) => `
+    <div class="ex card">
+      <div class="ex-fig"><svg aria-hidden="true" data-ex="${i}"></svg>${e.segure ? `<span class="ex-segure">segure</span>` : ""}</div>
+      <div class="ex-txt">
+        <div class="ex-num">${i + 1}</div>
+        <h3>${esc(e.nome)}</h3>
+        <span class="ex-reps">${esc(e.reps)}</span>
+        <p>${esc(e.dica)}</p>
+        <details><summary>Como fazer</summary><ol>${e.passos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol><p class="ex-evite"><b>Evite:</b> ${esc(e.evite)}</p></details>
+      </div>
+    </div>`).join("");
+  bonecos = $$("#forcaLista svg").map((svg) => {
+    const ex = tr.ex[+svg.dataset.ex], desenhar = montarBoneco(svg, ex);
+    desenhar(semMovimento ? 1 : 0);
+    if (vistos) vistos.observe(svg); else svg._visivel = true;
+    return { svg, desenhar, segure: ex.segure, fase: +svg.dataset.ex * 350 };
+  });
+  if (!semMovimento && !loopForca) loopForca = requestAnimationFrame(animarForca);
+}
+
 // ===== Card para story (1080x1920) =====
 async function gerarCard(id) {
   const t = TREINOS.find((x) => x.id === id);
@@ -442,6 +531,7 @@ document.addEventListener("click", (ev) => {
     case "enviar-post": enviarPost(); break;
     case "salvar-email": salvarEmail(); break;
     case "fechar": fecharModal(); break;
+    case "forca-tab": renderForca(el.dataset.id); break;
     case "fechar-fundo": if (ev.target === el) fecharModal(); break;
   }
 });
@@ -449,8 +539,7 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape") fecharModa
 
 // ===== Início =====
 renderNiveis($("#niveisLanding"), null);
-$("#tabForca").innerHTML = `<tr><th>Exercício</th><th>Como fazer</th><th>Repetições</th></tr>` +
-  FORTALECIMENTO.map((f) => `<tr><td><b>${esc(f.nome)}</b></td><td>${esc(f.como)}</td><td>${esc(f.reps)}</td></tr>`).join("");
+renderForca("A");
 if (CLUBE_STRAVA) { const l = $("#linkClube"); l.href = CLUBE_STRAVA; l.textContent = "Entrar no clube →"; }
 if (token) abrirPainel(); else mostrar("telaLanding");
 })();
