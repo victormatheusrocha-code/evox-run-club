@@ -261,7 +261,7 @@ function renderPainel() {
     const st = completa ? `<span class="fase-st ok">✓ Concluída</span>`
       : livre ? `<span class="fase-st">${fs}/${ts.length}</span>`
       : `<span class="fase-st tranca">🔒 Conclua a fase ${fz.n - 1} para liberar</span>`;
-    return `<div class="fase ${livre ? "" : "trancada"} ${completa ? "completa" : ""}">
+    return `<div class="fase ${livre ? "" : "trancada"} ${completa ? "completa" : ""}" id="fase-${fz.n}">
       <div class="fase-cab"><div><span class="fase-n eu">Fase ${fz.n}</span><h3>${esc(fz.nome)}</h3></div>${st}</div>
       ${fz.semanas.map((sem) => {
         const s = SEMANAS[sem - 1], tw = ts.filter((t) => t.semana === sem);
@@ -286,6 +286,7 @@ function renderPainel() {
 }
 
 // A fase n libera quando todos os treinos das fases anteriores estão feitos.
+function faseCompleta(n, feitos) { return TREINOS.every((t) => t.fase !== n || feitos.has(t.id)); }
 function faseLiberada(n, feitos) { return TREINOS.every((t) => t.fase >= n || feitos.has(t.id)); }
 
 // ===== Tema: automático (claro de dia, escuro à noite), claro ou escuro =====
@@ -336,6 +337,66 @@ function abrirTreino(id) {
       </div>
     </div>`;
 }
+// ===== Comemoração ao concluir uma fase =====
+const FRASE_FASE = {
+  1: "Você saiu do zero. As duas semanas mais difíceis já ficaram para trás.",
+  2: "Seu fôlego já não é o mesmo do começo. Dá para sentir, né?",
+  3: "Agora você corre de verdade: 3,5 km com uma pausa só.",
+  4: "Do zero aos 5 km. Você agora é corredor(a).",
+};
+function comemorarFase(n) {
+  const fz = FASES.find((x) => x.n === n), prox = FASES.find((x) => x.n === n + 1);
+  const ts = TREINOS.filter((t) => t.fase === n), km = ts.reduce((s, t) => s + (Number((estado.km || {})[t.id]) || 0), 0);
+  const desc = descontoAtual(estado.pontos || 0);
+  $("#modalRaiz").innerHTML = `
+    <div class="modal-fundo festa-fundo" data-acao="fechar-fundo">
+      <div class="festa" role="dialog" aria-modal="true" aria-labelledby="festaTit">
+        <canvas class="confete" aria-hidden="true"></canvas>
+        <button class="fechar" data-acao="fechar" aria-label="Fechar">×</button>
+        <div class="medalha" aria-hidden="true"><span class="eu">Fase</span><b>${n}</b><i>✓</i></div>
+        <p class="festa-tag eu">${esc(fz.nome)}</p>
+        <h2 class="imp" id="festaTit">${n === 4 ? "Você chegou<span class='verde'>.</span>" : `Fase ${n} concluída<span class="verde">!</span>`}</h2>
+        <p class="festa-frase">${esc(FRASE_FASE[n])}</p>
+        <div class="festa-nums">
+          <div><b>${ts.length}/${ts.length}</b><span>treinos</span></div>
+          <div><b>${km ? fmtKm(km) : "—"}</b><span>km na fase</span></div>
+          <div><b>${estado.pontos || 0}</b><span>pontos${desc ? ` · ${desc}%` : ""}</span></div>
+        </div>
+        ${prox ? `<div class="festa-prox"><span class="cadeado" aria-hidden="true">🔒</span><div><small>Liberada agora</small><b>Fase ${prox.n}: ${esc(prox.nome)}</b><span>Semanas ${prox.semanas[0]} e ${prox.semanas[1]}</span></div></div>`
+          : `<div class="festa-prox fim"><span aria-hidden="true">🏅</span><div><small>Planilha completa</small><b>Seu desconto está no painel</b><span>Ele vale por 30 dias.</span></div></div>`}
+        <div class="acoes">
+          <button class="btn btn-verde" data-acao="festa-card" data-fase="${n}">Gerar card para o story</button>
+          <button class="btn btn-escuro" data-acao="festa-ir" data-fase="${prox ? prox.n : n}">${prox ? `Bora para a fase ${prox.n} →` : "Ver meu desconto"}</button>
+        </div>
+      </div>
+    </div>`;
+  const cad = $(".festa .cadeado"); if (cad) setTimeout(() => { cad.textContent = "🔓"; }, semMovimento ? 0 : 1350);
+  if (navigator.vibrate) try { navigator.vibrate([40, 60, 80]); } catch (_) {}
+  if (!semMovimento) confete($(".festa .confete"));
+}
+function confete(cv) {
+  const box = cv.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = box.clientWidth, H = box.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const cores = ["#c7ef08", "#c7ef08", "#e5262d", "#ffffff", "#9fbf00"];
+  const ps = Array.from({ length: 110 }, (_, i) => ({
+    x: W / 2 + (Math.random() - 0.5) * 60, y: H * 0.28, vx: (Math.random() - 0.5) * 9, vy: -Math.random() * 9 - 4,
+    r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3, w: 5 + Math.random() * 6, h: 3 + Math.random() * 4, c: cores[i % cores.length],
+  }));
+  const t0 = performance.now();
+  (function quadro(t) {
+    if (!cv.isConnected) return;
+    const dt = Math.min(2, (t - (quadro.t || t)) / 16.7); quadro.t = t;
+    g.clearRect(0, 0, W, H);
+    const fade = Math.max(0, 1 - (t - t0 - 1800) / 900);
+    for (const p of ps) {
+      p.vy += 0.22 * dt; p.vx *= 0.99; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+      g.save(); g.globalAlpha = fade; g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = p.c;
+      g.fillRect(-p.w / 2, -p.h / 2 * Math.abs(Math.cos(p.r * 2)), p.w, p.h * Math.abs(Math.cos(p.r * 2)) + 0.5); g.restore();
+    }
+    if (fade > 0) requestAnimationFrame(quadro); else g.clearRect(0, 0, W, H);
+  })(t0);
+}
 function fecharModal() { $("#modalRaiz").innerHTML = ""; }
 
 async function marcar(id, feito) {
@@ -357,9 +418,10 @@ async function marcar(id, feito) {
     renderPainel();
     if (feito) {
       const depois = new Set(estado.treinos || []);
-      const nova = FASES.find((fz) => fz.n > 1 && !faseLiberada(fz.n, antes) && faseLiberada(fz.n, depois));
+      const fechou = FASES.find((fz) => faseCompleta(fz.n, depois) && !faseCompleta(fz.n, antes));
       const prox = NIVEIS.find((x) => (estado.pontos || 0) < x.pontos);
-      if (nova) toast(`🔓 Fase ${nova.n} liberada: ${nova.nome}! +10 pontos.`); else toast(prox ? `+10 pontos! 🔥 Faltam ${prox.pontos - estado.pontos} para ${prox.desconto}%.` : "+10 pontos! 🔥 Desconto máximo garantido.");
+      if (fechou) { comemorarFase(fechou.n); return; }
+      toast(prox ? `+10 pontos! 🔥 Faltam ${prox.pontos - estado.pontos} para ${prox.desconto}%.` : "+10 pontos! 🔥 Desconto máximo garantido.");
       abrirTreino(id);
     }
     else fecharModal();
@@ -577,8 +639,15 @@ function renderForca(id) {
 }
 
 // ===== Card para story (1080x1920) =====
-async function gerarCard(id) {
+function gerarCard(id) {
   const t = TREINOS.find((x) => x.id === id);
+  return desenharCard({ tag: `SEMANA ${t.semana} · ${t.diaNome.toUpperCase()}`, l1: "TREINO", l2: "CONCLUÍDO", sub: t.nome, arquivo: `evox-5k-semana${t.semana}-${t.dia}.png` });
+}
+function gerarCardFase(n) {
+  const fz = FASES.find((x) => x.n === n);
+  return desenharCard({ tag: `SEMANAS ${fz.semanas[0]} E ${fz.semanas[1]}`, l1: `FASE ${n}`, l2: "CONCLUÍDA", sub: n === 4 ? "Do zero aos 5 km: missão cumprida." : `${fz.nome} ✓`, arquivo: `evox-5k-fase${n}.png` });
+}
+async function desenharCard(cfg) {
   const n = (estado.treinos || []).length;
   try { await Promise.all(["48px Michroma", "150px 'Archivo Black'", "600 46px Inter", "700 46px Inter"].map((f) => document.fonts.load(f))); } catch (_) {}
   const c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
@@ -602,14 +671,14 @@ async function gerarCard(id) {
   g.fillStyle = "#c7ef08"; g.fillRect(90 + g.measureText("EVOX").width + 22, 180, 70, 10);
   g.fillStyle = "#fff"; g.font = "40px 'Archivo Black'"; g.fillText("RUNNING CLUB.", 90, 252);
   // título
-  g.fillStyle = "#c7ef08"; g.font = "34px Michroma"; g.fillText(`SEMANA ${t.semana} · ${t.diaNome.toUpperCase()}`, 90, 820);
+  g.fillStyle = "#c7ef08"; g.font = "34px Michroma"; g.fillText(cfg.tag, 90, 820);
   let tam = 150;
-  do { g.font = `${tam}px 'Archivo Black'`; tam -= 4; } while (g.measureText("CONCLUÍDO.").width > 900 && tam > 60);
+  do { g.font = `${tam}px 'Archivo Black'`; tam -= 4; } while (Math.max(g.measureText(cfg.l1).width, g.measureText(cfg.l2 + ".").width) > 900 && tam > 60);
   g.fillStyle = "#fff";
-  g.fillText("TREINO", 90, 990); g.fillText("CONCLUÍDO", 90, 1140);
-  g.fillStyle = "#c7ef08"; g.fillText(".", 90 + g.measureText("CONCLUÍDO").width, 1140);
+  g.fillText(cfg.l1, 90, 990); g.fillText(cfg.l2, 90, 1140);
+  g.fillStyle = "#c7ef08"; g.fillText(".", 90 + g.measureText(cfg.l2).width, 1140);
   g.fillStyle = "#cfcfcf"; g.font = "600 46px Inter";
-  quebrar(g, t.nome, 90, 1240, 900, 58);
+  quebrar(g, cfg.sub, 90, 1240, 900, 58);
   // progresso
   const y = 1460;
   g.fillStyle = "#2a2a2a"; arredondado(g, 90, y, 900, 40, 20); g.fill();
@@ -620,7 +689,7 @@ async function gerarCard(id) {
   g.fillStyle = "#c7ef08"; g.font = "700 44px Inter"; g.fillText("@rocha.victor", 90, 1830);
 
   const blob = await new Promise((r) => c.toBlob(r, "image/png"));
-  const file = new File([blob], `evox-5k-semana${t.semana}-${t.dia}.png`, { type: "image/png" });
+  const file = new File([blob], cfg.arquivo, { type: "image/png" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], text: "Do zero aos 5 km com @rocha.victor 🔥" }); return; } catch (_) { /* cancelado */ }
   }
@@ -667,6 +736,8 @@ document.addEventListener("click", (ev) => {
     case "marcar": marcar(el.dataset.treino, true); break;
     case "desmarcar": marcar(el.dataset.treino, false); break;
     case "card": gerarCard(el.dataset.treino); break;
+    case "festa-card": gerarCardFase(+el.dataset.fase); break;
+    case "festa-ir": { fecharModal(); const alvo = +el.dataset.fase === 4 && (estado.treinos || []).length === TREINOS.length ? $("#fimPrograma") : $("#fase-" + el.dataset.fase); if (alvo) alvo.scrollIntoView({ behavior: semMovimento ? "auto" : "smooth", block: "start" }); break; }
     case "enviar-post": enviarPost(); break;
     case "salvar-email": salvarEmail(); break;
     case "fechar": fecharModal(); break;

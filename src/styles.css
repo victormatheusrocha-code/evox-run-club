@@ -360,3 +360,35 @@ html[data-tema] .card-tiro .num,html[data-tema] .modal .chip-tiro{color:var(--ve
 .ex .ex-erro-txt{display:none;flex:1 1 220px;font-size:13px;line-height:1.4;color:var(--vermelho-txt);margin:0}
 .ex.vendo-erro .ex-erro-txt{display:block}
 .ex-ritmo{font-size:13px;color:var(--texto2);margin:-4px 0 10px}
+
+/* comemoração de fase */
+.festa-fundo{align-items:center;padding:16px;background:rgba(0,0,0,.82)}
+.festa{position:relative;overflow:hidden;width:100%;max-width:440px;max-height:94vh;overflow-y:auto;background:radial-gradient(120% 70% at 50% 0%,#2a3a05 0%,#0e0e0e 60%);border:1.5px solid var(--verde);border-radius:26px;padding:30px 22px 22px;text-align:center;color:#fff;animation:festaEntra .45s cubic-bezier(.2,1.4,.4,1) both}
+.festa .confete{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.festa .fechar{position:absolute;top:12px;right:14px;font-size:26px;line-height:1;color:#a8a8a3;padding:2px 6px;z-index:3}
+.medalha{position:relative;width:116px;height:116px;margin:0 auto 14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e6ff6a,#c7ef08 45%,#7f9a00);display:grid;place-content:center;color:#000;box-shadow:0 0 0 6px rgba(199,239,8,.18),0 0 40px rgba(199,239,8,.45);animation:medalha .7s .15s cubic-bezier(.2,1.6,.4,1) both}
+.medalha span{font-size:11px;letter-spacing:.2em;line-height:1}
+.medalha b{font-family:"Archivo Black",sans-serif;font-size:54px;line-height:.95}
+.medalha i{position:absolute;right:-4px;bottom:2px;width:36px;height:36px;border-radius:50%;background:var(--vermelho);color:#fff;font-style:normal;font-weight:900;display:grid;place-items:center;border:3px solid #0e0e0e;animation:selo .4s .7s both}
+.festa-tag{font-size:12px;color:var(--verde);margin-bottom:4px}
+.festa h2{font-size:clamp(30px,8vw,40px);margin-bottom:10px}
+.festa-frase{color:#d8d8d3;font-size:15px;margin:0 auto 18px;max-width:32ch}
+.festa-nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.festa-nums div{background:rgba(255,255,255,.05);border:1px solid #2a2a2a;border-radius:14px;padding:10px 4px}
+.festa-nums b{display:block;font-family:"Archivo Black",sans-serif;font-size:22px;line-height:1.1}
+.festa-nums span{font-size:11.5px;color:#a8a8a3}
+.festa-prox{display:flex;align-items:center;gap:12px;text-align:left;background:#141a03;border:1.5px dashed var(--verde);border-radius:16px;padding:12px 14px;margin-bottom:16px}
+.festa-prox .cadeado{font-size:26px;animation:destranca .6s 1.1s both}
+.festa-prox small{display:block;font-size:11px;color:var(--verde);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.festa-prox b{display:block;font-size:15px}
+.festa-prox span:not(.cadeado){font-size:12.5px;color:#a8a8a3}
+.festa-prox.fim{border-style:solid}
+.festa-prox.fim>span{font-size:28px}
+.festa .acoes{display:flex;flex-direction:column;gap:10px}
+.festa .btn-escuro{background:#2a2a2a;color:#fff}
+@keyframes festaEntra{from{opacity:0;transform:scale(.85) translateY(20px)}}
+@keyframes medalha{from{opacity:0;transform:scale(.2) rotate(-25deg)}}
+@keyframes selo{from{opacity:0;transform:scale(2.2)}}
+@keyframes destranca{0%{transform:none}40%{transform:rotate(-14deg) scale(1.15)}70%{transform:rotate(10deg) scale(1.15)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.festa,.medalha,.medalha i,.festa-prox .cadeado{animation:none}}
+.fase{scroll-margin-top:76px}
