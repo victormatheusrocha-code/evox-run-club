@@ -316,7 +316,7 @@ function abrirTreino(id) {
         <button class="fechar" data-acao="fechar" aria-label="Fechar">×</button>
         <div class="tag eu">Fase ${t.fase} · Semana ${t.semana} · ${t.diaNome}</div>
         <h3 class="imp">${esc(t.nome)}</h3>
-        <span class="chip">${esc(t.tipo)}</span> <span class="chip">${t.medida}</span>
+        <span class="chip ${t.dia === "qui" ? "chip-tiro" : ""}">${t.dia === "qui" ? "⚡ " : ""}${esc(t.tipo)}</span> <span class="chip">${t.medida}</span>
         <div class="etapa"><b>Aquecimento</b>${esc(t.aquecimento)}</div>
         <div class="etapa principal"><b>Parte principal</b>${esc(t.principal)}</div>
         <div class="etapa"><b>Desaquecimento</b>${esc(t.desaquecimento)}</div>

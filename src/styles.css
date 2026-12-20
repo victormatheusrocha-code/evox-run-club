@@ -1,5 +1,5 @@
 :root{
-  --verde:#c7ef08; --preto:#000; --off:#eceae6; --branco:#fff;
+  --verde:#c7ef08; --vermelho:#e5262d; --vermelho-txt:#ff4d53; --preto:#000; --off:#eceae6; --branco:#fff;
   --cinza:#1a1a1a; --cinza2:#2a2a2a; --texto2:#a8a8a3;
   --raio:14px;
 }
@@ -325,3 +325,16 @@ html[data-tema="claro"] .dica-alerta .dica-ico{background:#ffe4dc;border-color:#
 html[data-tema="claro"] .dica-alerta .icones div{border-color:#f3d3ca}
 html[data-tema="claro"] .ex-musc::before{box-shadow:none}
 html[data-tema="claro"] .toast{box-shadow:0 8px 30px rgba(0,0,0,.18)}
+
+/* ===== toques de vermelho (a roupa da EVOX): tiros, alertas e um detalhe na abertura ===== */
+.hero h1::after{content:"";display:block;width:56px;height:5px;margin-top:16px;background:var(--vermelho);border-radius:3px}
+.card-tiro .num{color:var(--vermelho-txt)}
+.card-tiro{border-top:3px solid var(--vermelho)}
+.dia.qui::after{content:"";position:absolute;left:-1.5px;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--vermelho)}
+.dia.qui .d{color:var(--vermelho-txt)}
+.modal .chip-tiro{border-color:var(--vermelho);color:var(--vermelho-txt)}
+.dica-alerta{border-color:var(--vermelho)!important}
+.dica-alerta h3{color:var(--vermelho-txt)}
+html[data-tema="claro"]{--vermelho-txt:#c8161d}
+html[data-tema="claro"] .hero{--vermelho-txt:#ff4d53}
+html[data-tema] .card-tiro .num,html[data-tema] .modal .chip-tiro{color:var(--vermelho-txt)!important}
