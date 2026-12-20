@@ -149,6 +149,8 @@ textarea.inp{min-height:80px;resize:vertical}
 .cta p{margin:10px 0 18px;max-width:46ch;font-weight:500}
 .cta .btn{background:#000;color:var(--verde)}
 .cta.fim{margin:6px 0 20px}
+.cta .prazo{margin-top:-6px;background:rgba(0,0,0,.08);border-radius:12px;padding:10px 12px}
+.cta .prazo:empty{display:none}
 .opc{font-weight:400;color:var(--texto2)}
 
 /* rodapé */

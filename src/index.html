@@ -65,7 +65,7 @@
       <h2 class="tit imp">Treine e ganhe <span class="verde">desconto.</span></h2>
       <p class="lead">Você já começa com <b>20 pontos</b> de bônus no cadastro. Cada treino concluído vale <b>10 pontos</b>. Cada post do seu treino marcando <b>@rocha.victor</b> vale <b>20 pontos</b>. Os pontos viram desconto no primeiro mês da assessoria EVOX Running Club.</p>
       <div class="niveis" id="niveisLanding"></div>
-      <p class="nota-niveis">Fazendo os 24 treinos você chega a <b>10%</b>. Com 2 posts aprovados, chega a <b>15%</b>.</p>
+      <p class="nota-niveis">Fazendo os 24 treinos você chega a <b>10%</b>. Com 2 posts aprovados, chega a <b>15%</b>. O desconto vale por 30 dias depois do seu treino de 5 km.</p>
     </div>
   </section>
 
@@ -179,7 +179,8 @@
     </div>
     <div class="cta fim hidden" id="fimPrograma">
       <h2 class="imp">Você agora é corredor(a).</h2>
-      <p>24 treinos e seus primeiros 5 km sem caminhar. O próximo objetivo começa aqui: na assessoria EVOX Running Club, sua planilha é feita para você, e seus pontos viram desconto no primeiro mês.</p>
+      <p>Seus primeiros 5 km sem caminhar. O próximo objetivo começa aqui: na assessoria EVOX Running Club, sua planilha é feita para você, e seus pontos viram desconto no primeiro mês.</p>
+      <p class="prazo" id="fimPrazo"></p>
       <a class="btn" href="https://ig.me/m/rocha.victor" target="_blank" rel="noopener">Quero meu próximo objetivo →</a>
     </div>
     <div class="prog"><b id="progBarra" style="width:0%"></b></div>
@@ -188,7 +189,7 @@
       <div class="stat"><div class="v" id="stTreinos">0</div><div class="r">treinos feitos</div></div>
       <div class="stat"><div class="v" id="stKm">0</div><div class="r">km no total</div></div>
       <div class="stat"><div class="v verde" id="stPontos">0</div><div class="r">pontos</div></div>
-      <div class="stat"><div class="v" id="stDesc">0%</div><div class="r">de desconto</div></div>
+      <div class="stat"><div class="v" id="stDesc">0%</div><div class="r" id="stDescR">de desconto</div></div>
     </div>
   </div>
 
@@ -214,7 +215,7 @@
       <p class="lead">Treino concluído: <b>+10</b>. Post do seu treino marcando <b>@rocha.victor</b>: <b>+20</b> depois da aprovação. Use o card pronto que aparece ao concluir cada treino.</p>
       <div class="niveis" id="niveisPainel"></div>
       <p class="falta" id="faltaNivel"></p>
-      <p class="nota-niveis">Fazendo os 24 treinos você chega a <b>10%</b>. Com 2 posts aprovados, chega a <b>15%</b>.</p>
+      <p class="nota-niveis">Fazendo os 24 treinos você chega a <b>10%</b>. Com 2 posts aprovados, chega a <b>15%</b>. O desconto vale por 30 dias depois do seu treino de 5 km.</p>
       <div class="campo"><label for="pUrl">Link do seu post ou story</label><input class="inp" id="pUrl" placeholder="https://www.instagram.com/p/..." inputmode="url"></div>
       <button class="btn btn-verde" data-acao="enviar-post">Enviar para aprovação</button>
       <div class="erro" id="erroPost"></div>

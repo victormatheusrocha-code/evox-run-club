@@ -103,4 +103,5 @@ const NIVEIS = [
   { pontos: 200, desconto: 10 },
   { pontos: 300, desconto: 15 },
 ];
+const PRAZO_DESCONTO_DIAS = 30; // dias para usar o desconto, contados do treino de 5 km (s8-sab)
 const BONUS_CADASTRO = 20; // pontos ganhos ao se cadastrar (igual ao banco)

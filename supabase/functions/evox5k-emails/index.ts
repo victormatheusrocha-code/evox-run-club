@@ -25,6 +25,8 @@ async function rpc(fn: string, args: Record<string, unknown>) {
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const primeiro = (n: string) => String(n || "").trim().split(/\s+/)[0] || "";
 const kmBR = (v: number) => (Number(v) || 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const PRAZO_DESCONTO_DIAS = 30; // contados do treino de 5 km (s8-sab)
+const prazoBR = (fim?: string | null) => fim ? new Date(new Date(fim).getTime() + PRAZO_DESCONTO_DIAS * 864e5).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "";
 const desconto = (p: number) => (NIVEIS.find(([m]) => p >= m) || [0, 0])[1];
 function proximos(lista: string[], n = 3) {
   const feitos = new Set(lista || []);
@@ -58,7 +60,7 @@ function listaTreinos(ts: typeof TREINOS) {
       <div style="font-size:14px;color:#cfcfca">${esc(t.p)}</div></td></tr><tr><td style="height:8px"></td></tr>`).join("")}</table>`;
 }
 
-type Item = { atleta_id: string; nome: string; email: string; descadastro: string; tipo: string; ref: string; feitos: number; km: number; lista: string[]; pontos: number };
+type Item = { atleta_id: string; nome: string; email: string; descadastro: string; tipo: string; ref: string; feitos: number; km: number; lista: string[]; pontos: number; fim_em?: string | null };
 
 function montar(i: Item) {
   const nome = esc(primeiro(i.nome));
@@ -91,7 +93,7 @@ function montar(i: Item) {
     case "conclusao":
       return { assunto: "Você completou a planilha Do zero aos 5 km!", html: layout("Você chegou, " + nome + ".",
         `<p>24 treinos, ${kmBR(i.km)} km e os seus primeiros 5 km sem caminhar. Parabéns pela consistência!</p>
-         <p>Você somou <b>${pts} pontos</b>${desc ? `, o que vale <b>${desc}% de desconto</b> no primeiro mês da assessoria EVOX Running Club` : ""}.</p>
+         <p>Você somou <b>${pts} pontos</b>${desc ? `, o que vale <b>${desc}% de desconto</b> no primeiro mês da assessoria EVOX Running Club${i.fim_em ? `, válido até <b>${prazoBR(i.fim_em)}</b>` : ""}` : ""}.</p>
          <p>O próximo passo é treinar com acompanhamento: planilha individual, ajustes semanais e o grupo do EVOX Running Club.</p>
          ${botao("Quero a assessoria", "https://wa.me/5541998324348?text=" + encodeURIComponent("Oi, Victor! Completei a planilha Do zero aos 5 km e quero saber da assessoria."))}
          <p>Me marca no Instagram com o seu card de conclusão! Victor</p>`, sair) };
@@ -130,7 +132,7 @@ Deno.serve(async (req) => {
     const tipos = ["boas_vindas", "domingo", "retomada5", "retomada14", "conclusao"];
     const res: string[] = [];
     for (const tipo of tipos) {
-      const m = montar({ ...exemplo, tipo, ...(tipo === "conclusao" ? { feitos: 24, km: 92.3, pontos: 300, lista: TREINOS.map((t) => t.id) } : {}) })!;
+      const m = montar({ ...exemplo, tipo, ...(tipo === "conclusao" ? { feitos: 24, km: 92.3, pontos: 300, lista: TREINOS.map((t) => t.id), fim_em: new Date().toISOString() } : {}) })!;
       try { await enviar(corpo.para, "[Teste] " + m.assunto, m.html, FN_URL); res.push(tipo + ": ok"); } catch (e) { res.push(tipo + ": " + (e as Error).message); }
     }
     return Response.json({ ok: true, res });

@@ -24,7 +24,7 @@ const mock = {
     const treinos = a.treinos;
     const aprov = a.posts.filter((p) => p.status === "aprovado").length;
     const km = a.km || {};
-    return { nome: a.nome, tem_email: !!a.email, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: BONUS_CADASTRO + treinos.length * 10 + aprov * 20 };
+    return { nome: a.nome, tem_email: !!a.email, treinos, km, km_total: Object.values(km).reduce((s, v) => s + v, 0), posts: a.posts, pontos: BONUS_CADASTRO + treinos.length * 10 + aprov * 20, fim_em: (a.datas || {})["s8-sab"] || null };
   },
   async rpc(fn, p) {
     await new Promise((r) => setTimeout(r, 150));
@@ -45,7 +45,8 @@ const mock = {
     if (fn === "c5k_marcar_treino") {
       a.treinos = a.treinos.filter((t) => t !== p.p_treino);
       a.km = a.km || {}; delete a.km[p.p_treino];
-      if (p.p_feito) { a.treinos.push(p.p_treino); if (p.p_km) a.km[p.p_treino] = p.p_km; }
+      a.datas = a.datas || {}; delete a.datas[p.p_treino];
+      if (p.p_feito) { a.treinos.push(p.p_treino); a.datas[p.p_treino] = new Date().toISOString(); if (p.p_km) a.km[p.p_treino] = p.p_km; }
       this.salvar(); return this.estado(a);
     }
     if (fn === "c5k_definir_email") { a.email = p.p_email; this.salvar(); return this.estado(a); }
@@ -113,6 +114,15 @@ function textoFalta(pontos, feitos) {
     ? `${treinos} ${treinos === 1 ? "treino" : "treinos"}${posts < treinos ? ` ou ${posts} ${posts === 1 ? "post aprovado" : "posts aprovados"}` : ""}`
     : `${posts} ${posts === 1 ? "post aprovado" : "posts aprovados"} marcando @rocha.victor`;
   return `Faltam <b class="verde">${falta} pontos</b> para <b>${prox.desconto}% de desconto</b>: ${como}.`;
+}
+// Prazo do desconto: PRAZO_DESCONTO_DIAS depois do treino de 5 km, até o fim do dia (horário de Brasília)
+const diaBR = (d) => new Date(d).toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" }); // AAAA-MM-DD
+function prazoDesconto(fimEm) {
+  if (!fimEm) return null;
+  const ate = new Date(new Date(fimEm).getTime() + PRAZO_DESCONTO_DIAS * 864e5);
+  const ateDia = diaBR(ate), hoje = diaBR(Date.now());
+  const dias = Math.round((Date.parse(ateDia) - Date.parse(hoje)) / 864e5);
+  return { texto: ate.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }), dias, expirou: hoje > ateDia };
 }
 function descontoAtual(p) {
   let d = 0; NIVEIS.forEach((n) => { if (p >= n.pontos) d = n.desconto; }); return d;
@@ -230,12 +240,18 @@ function renderPainel() {
   $("#progPct").textContent = pct + "%";
   $("#stTreinos").textContent = n;
   $("#avisoEmail").classList.toggle("hidden", estado.tem_email !== false);
-  $("#fimPrograma").classList.toggle("hidden", n !== TREINOS.length);
   $("#stKm").textContent = fmtKm(estado.km_total);
   $("#stPontos").textContent = estado.pontos || 0;
-  $("#stDesc").textContent = descontoAtual(estado.pontos || 0) + "%";
+  const prazo = prazoDesconto(estado.fim_em), desc = descontoAtual(estado.pontos || 0);
+  const expirou = !!(prazo && prazo.expirou);
+  $("#stDesc").textContent = (expirou ? 0 : desc) + "%";
+  $("#stDescR").textContent = expirou ? "desconto (prazo encerrado)" : "de desconto";
   renderNiveis($("#niveisPainel"), estado.pontos || 0);
-  $("#faltaNivel").innerHTML = textoFalta(estado.pontos || 0, n);
+  $("#faltaNivel").innerHTML = expirou ? "" : textoFalta(estado.pontos || 0, n);
+  $("#fimPrograma").classList.toggle("hidden", !feitos.has("s8-sab"));
+  $("#fimPrazo").innerHTML = !prazo || !desc ? ""
+    : expirou ? `O prazo do seu desconto terminou em ${prazo.texto}. A assessoria continua de portas abertas para você.`
+    : `Seu desconto de <b>${desc}%</b> vale até <b>${prazo.texto}</b>${prazo.dias > 0 ? ` (${prazo.dias === 1 ? "falta 1 dia" : `faltam ${prazo.dias} dias`})` : " (último dia)"}.`;
 
   $("#calendario").innerHTML = SEMANAS.map((s, i) => {
     const sem = i + 1;
