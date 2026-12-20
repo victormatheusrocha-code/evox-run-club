@@ -338,3 +338,25 @@ html[data-tema="claro"] .toast{box-shadow:0 8px 30px rgba(0,0,0,.18)}
 html[data-tema="claro"]{--vermelho-txt:#c8161d}
 html[data-tema="claro"] .hero{--vermelho-txt:#ff4d53}
 html[data-tema] .card-tiro .num,html[data-tema] .modal .chip-tiro{color:var(--vermelho-txt)!important}
+
+/* bonequinhos: fantasma da posição final, seta do movimento e erro comum */
+.ex svg .seg{fill:none}
+.ex svg .fantasma{stroke:#eceae6;stroke-linecap:round;fill:none;opacity:.13}
+.ex svg .fantasma circle{fill:#eceae6;stroke:none}
+.ex svg .seta{fill:none;stroke:var(--verde);stroke-width:1.4;stroke-dasharray:3 2.5;stroke-linecap:round;opacity:.85}
+.ex svg .seta-ponta{fill:var(--verde)}
+.ex svg.errado .seg{stroke:#f2d3d4}
+.ex svg.errado .seg.longe{stroke:#6a4a4b}
+.ex svg.errado .seg.dest,.ex svg.errado .seg.longe.dest{stroke:#ff3b44;filter:url(#evoxBrilho)}
+.ex svg.errado .cabeca{fill:#f2d3d4}
+.ex svg.errado .quadril,.ex svg.errado .sombra{fill:#ff3b44}
+.ex-tag-erro{display:none;color:#ff4d53;background:rgba(0,0,0,.6);padding:3px 7px;border-radius:6px;top:8px;left:8px}
+.ex.vendo-erro .ex-tag{display:none}
+.ex.vendo-erro .ex-tag-erro{display:block}
+.ex.vendo-erro .ex-fig{box-shadow:inset 0 0 0 2px var(--vermelho)}
+.ex-erro-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 14px 0}
+.ex-erro{border:1.5px solid var(--vermelho);color:var(--vermelho-txt);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:700;min-height:36px}
+.ex.vendo-erro .ex-erro{background:var(--vermelho);color:#fff}
+.ex .ex-erro-txt{display:none;flex:1 1 220px;font-size:13px;line-height:1.4;color:var(--vermelho-txt);margin:0}
+.ex.vendo-erro .ex-erro-txt{display:block}
+.ex-ritmo{font-size:13px;color:var(--texto2);margin:-4px 0 10px}

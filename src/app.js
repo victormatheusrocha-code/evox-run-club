@@ -407,7 +407,7 @@ function cinematica(P, hip) {
 function quadrilDa(P) { const J = cinematica(P, [0, 0]), [n, x, y] = P.fix; return [x - J[n][0], y - J[n][1]]; }
 const mistura = (x, y, k) => (x == null || y == null ? (k < 0.5 ? x : y) : x + (y - x) * k);
 function poseEntre(A, B, k) {
-  const P = { t: mistura(A.t, B.t, k), h: A.h == null ? undefined : mistura(A.h, B.h, k) };
+  const P = { t: mistura(A.t, B.t, k), cv: mistura(A.cv || 0, B.cv || 0, k), h: A.h == null && B.h == null ? undefined : mistura(A.h ?? A.t, B.h ?? B.t, k) };
   for (const c of ["aN", "aF", "lN", "lF"]) P[c] = A[c].map((v, i) => mistura(v, B[c][i], k));
   return P;
 }
@@ -416,54 +416,110 @@ const suave = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (6 * x - 15) + 
 function fase(ex, ms) {
   if (ex.ritmo === "salto") { const p = (ms % 620) / 620; return 4 * p * (1 - p); }
   if (ex.segure) return 0.5 - 0.5 * Math.cos(((ms % 3600) / 3600) * 2 * Math.PI);
-  const [h1, ida, h2, volta] = ex.tempo || (ex.ritmo === "rapido" ? [60, 420, 60, 420] : [450, 1500, 450, 1000]);
+  const [h1, ida, h2, volta] = ex.tempo || (ex.ritmo === "rapido" ? [60, 420, 60, 420] : [450, 2000, 400, 1000]);
   let x = ms % (h1 + ida + h2 + volta);
   if (x < h1) return 0; x -= h1;
   if (x < ida) return suave(x / ida); x -= ida;
   if (x < h2) return 1; x -= h2;
   return 1 - suave(x / volta);
 }
-function montarBoneco(svg, ex) {
-  const add = (tag, at) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+// Tronco como curva: cv > 0 arredonda as costas, cv < 0 arqueia a lombar.
+function caminhoTronco(J, cv) {
+  const [x0, y0] = J.hip, [x1, y1] = J.neck, d = Math.hypot(x1 - x0, y1 - y0) || 1;
+  const cx = (x0 + x1) / 2 + ((y1 - y0) / d) * cv * 2, cy = (y0 + y1) / 2 - ((x1 - x0) / d) * cv * 2;
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+const comErro = (base, mud) => (mud ? Object.assign({}, base, mud) : base);
+let idSeta = 0;
+function montarBoneco(svg, ex, errado) {
+  svg.textContent = "";
+  svg.classList.toggle("errado", !!errado);
+  const add = (tag, at, pai = svg) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); pai.appendChild(e); return e; };
+  const f = (n) => n.toFixed(1);
+  const pa = errado && ex.erro ? comErro(ex.a, ex.erro.a) : ex.a, pb = errado && ex.erro ? comErro(ex.b, ex.erro.b) : ex.b;
+  const hA = quadrilDa(pa), hB = quadrilDa(pb);
+  const juntas = (A, B, ha, hb, k) => cinematica(poseEntre(A, B, k), [mistura(ha[0], hb[0], k), mistura(ha[1], hb[1], k)]);
+  // Enquadramento: considera o jeito certo e o errado, para a câmera não pular ao trocar.
+  let bx0 = 999, bx1 = -999, by0 = 999;
+  const poses = [[ex.a, ex.b]]; if (ex.erro) poses.push([comErro(ex.a, ex.erro.a), comErro(ex.b, ex.erro.b)]);
+  for (const [A, B] of poses) {
+    const ha = quadrilDa(A), hb = quadrilDa(B);
+    for (let k = 0; k <= 1.001; k += 0.1) for (const z of Object.values(juntas(A, B, ha, hb, k))) if (z) { bx0 = Math.min(bx0, z[0]); bx1 = Math.max(bx1, z[0]); by0 = Math.min(by0, z[1]); }
+  }
+  (ex.props || []).forEach((p) => { if (p.tipo === "degrau") { bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x + p.w); } });
+  const base = 118, alt = Math.max(base - (by0 - 14), (bx1 - bx0 + 30) * 0.625, 62), larg = alt * 1.6;
+  svg.setAttribute("viewBox", [(bx0 + bx1) / 2 - larg / 2, base - alt, larg, alt].map(f).join(" "));
+
   const sombra = add("ellipse", { cy: 111.5, ry: 3.2, class: "sombra" });
   add("line", { x1: -200, y1: 111.5, x2: 400, y2: 111.5, class: "chao" });
   (ex.props || []).forEach((p) => {
     if (p.tipo === "parede") add("line", { x1: p.x, y1: -20, x2: p.x, y2: 111.5, class: "prop" });
     if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 2.5, class: "prop" });
   });
+  // Fantasma: a posição final correta, clarinha, atrás do bonequinho (no modo erro, mostra o certo).
+  if (ex.ritmo !== "salto" && (!ex.segure || errado)) {
+    const g = add("g", { class: "fantasma" }), J = cinematica(ex.b, quadrilDa(ex.b));
+    PARTES.forEach(([k, de, ate, l]) => {
+      const p = J[de], q = J[ate]; if (!p || !q) return;
+      if (k === "torso") add("path", { d: caminhoTronco(J, ex.b.cv || 0), "stroke-width": l }, g);
+      else add("line", { x1: f(p[0]), y1: f(p[1]), x2: f(q[0]), y2: f(q[1]), "stroke-width": l }, g);
+    });
+    add("circle", { cx: f(J.head[0]), cy: f(J.head[1]), r: 7.6 }, g);
+  }
+  // Seta: o caminho da articulação que mais se move, com a ponta virando na volta.
+  let seta = null;
+  if (ex.seta && ex.ritmo !== "salto" && !ex.segure) {
+    const id = "seta" + ++idSeta, defs = add("defs", {});
+    for (const [nome, d] of [["f", "M0 0L6 3L0 6z"], ["i", "M6 0L0 3L6 6z"]]) {
+      const m = add("marker", { id: id + nome, viewBox: "0 0 6 6", refX: 3, refY: 3, markerWidth: 3.2, markerHeight: 3.2, orient: "auto" }, defs);
+      add("path", { d, class: "seta-ponta" }, m);
+    }
+    const A = juntas(pa, pb, hA, hB, 0)[ex.seta], M = juntas(pa, pb, hA, hB, 0.5)[ex.seta], B = juntas(pa, pb, hA, hB, 1)[ex.seta];
+    const c = [2 * M[0] - (A[0] + B[0]) / 2, 2 * M[1] - (A[1] + B[1]) / 2];
+    seta = add("path", { d: `M${f(A[0])} ${f(A[1])}Q${f(c[0])} ${f(c[1])} ${f(B[0])} ${f(B[1])}`, class: "seta" });
+    seta._ids = [`url(#${id}f)`, `url(#${id}i)`];
+  }
   const dest = ex.dest || [], els = {};
-  PARTES.forEach(([k, , , larg]) => {
+  PARTES.forEach(([k, , , l]) => {
     const longe = k !== "torso" && k.slice(-1) === "F";
-    els[k] = add("line", { "stroke-width": larg, class: "seg" + (longe ? " longe" : "") + (dest.includes(k) ? " dest" : "") });
+    els[k] = add(k === "torso" ? "path" : "line", { "stroke-width": l, class: "seg" + (longe ? " longe" : "") + (dest.includes(k) ? " dest" : "") });
   });
   els.head = add("circle", { r: 7.6, class: "cabeca" });
   if (dest.includes("hip")) els.hipDot = add("circle", { r: 4.8, class: "quadril" });
-  const hA = quadrilDa(ex.a), hB = quadrilDa(ex.b);
-  const f = (n) => n.toFixed(1);
-  // Enquadramento automático: aproxima a câmera para o movimento ocupar o quadro (16:10), com o chão embaixo.
-  let bx0 = 999, bx1 = -999, by0 = 999;
-  for (let k = 0; k <= 1.001; k += 0.1) {
-    const J = cinematica(poseEntre(ex.a, ex.b, k), [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
-    for (const z of Object.values(J)) if (z) { bx0 = Math.min(bx0, z[0]); bx1 = Math.max(bx1, z[0]); by0 = Math.min(by0, z[1]); }
-  }
-  (ex.props || []).forEach((p) => { if (p.tipo === "degrau") { bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x + p.w); } });
-  const base = 118, alt = Math.max(base - (by0 - 14), (bx1 - bx0 + 30) * 0.625, 62), larg = alt * 1.6;
-  svg.setAttribute("viewBox", [(bx0 + bx1) / 2 - larg / 2, base - alt, larg, alt].map(f).join(" "));
+  let antes = 0, indo = true;
   return (k) => {
-    const J = cinematica(poseEntre(ex.a, ex.b, k), [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
+    const P = poseEntre(pa, pb, k), J = cinematica(P, [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
     let x0 = 999, x1 = -999, yMax = 0;
     PARTES.forEach(([key, de, ate]) => {
       const e = els[key], p = J[de], q = J[ate];
       if (!p || !q) { e.style.display = "none"; return; }
-      e.style.display = ""; e.setAttribute("x1", f(p[0])); e.setAttribute("y1", f(p[1])); e.setAttribute("x2", f(q[0])); e.setAttribute("y2", f(q[1]));
+      e.style.display = "";
+      if (key === "torso") e.setAttribute("d", caminhoTronco(J, P.cv));
+      else { e.setAttribute("x1", f(p[0])); e.setAttribute("y1", f(p[1])); e.setAttribute("x2", f(q[0])); e.setAttribute("y2", f(q[1])); }
       for (const z of [p, q]) { x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); yMax = Math.max(yMax, z[1]); }
     });
     els.head.setAttribute("cx", f(J.head[0])); els.head.setAttribute("cy", f(J.head[1]));
     if (els.hipDot) { els.hipDot.setAttribute("cx", f(J.hip[0])); els.hipDot.setAttribute("cy", f(J.hip[1])); }
+    if (seta) {
+      if (k !== antes) indo = k > antes;
+      antes = k;
+      seta.setAttribute("marker-end", indo ? seta._ids[0] : "none");
+      seta.setAttribute("marker-start", indo ? "none" : seta._ids[1]);
+    }
     const alto = Math.max(0, 108 - yMax); // distância do chão: no salto a sombra encolhe
     sombra.setAttribute("cx", f((x0 + x1) / 2)); sombra.setAttribute("rx", f(Math.max(10, (x1 - x0) / 2 + 8 - alto * 0.6)));
     sombra.setAttribute("opacity", Math.max(0.05, 0.2 - alto * 0.01).toFixed(2));
   };
+}
+function modoErro(i, ligar) {
+  const b = bonecos[i]; if (!b || !b.ex.erro) return;
+  b.errado = ligar;
+  b.desenhar = montarBoneco(b.svg, b.ex, ligar);
+  b.desenhar(b.k);
+  const card = b.svg.closest(".ex");
+  card.classList.toggle("vendo-erro", ligar);
+  $(".ex-erro", card).textContent = ligar ? "✓ Ver o jeito certo" : "✗ Ver erro comum";
+  $(".ex-erro", card).setAttribute("aria-pressed", ligar);
 }
 const semMovimento = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 let bonecos = [], loopForca = 0;
@@ -492,13 +548,16 @@ function renderForca(id) {
       <button type="button" class="ex-fig" data-acao="forca-play" data-i="${i}">
         <svg aria-hidden="true" data-ex="${i}"></svg>
         ${e.segure ? `<span class="ex-tag">segure</span>` : e.ritmo === "salto" ? `<span class="ex-tag">salto</span>` : ""}
+        ${e.erro ? `<span class="ex-tag ex-tag-erro">✗ Erro: ${esc(e.erro.txt)}</span>` : ""}
         <span class="ex-play" aria-hidden="true"></span>
       </button>
       <input class="ex-scrub" type="range" min="0" max="1000" value="0" data-i="${i}" aria-label="Ver o movimento de ${esc(e.nome)} quadro a quadro">
+      ${e.erro ? `<div class="ex-erro-linha"><button type="button" class="ex-erro" data-acao="forca-erro" data-i="${i}" aria-pressed="false">✗ Ver erro comum</button><p class="ex-erro-txt">${esc(e.erro.porque)}</p></div>` : ""}
       <div class="ex-txt">
         <div class="ex-num">${i + 1}</div>
         <h3>${esc(e.nome)}</h3>
         <p class="ex-musc">${esc(e.musc)}</p>
+        ${e.ritmoTxt ? `<p class="ex-ritmo">⏱ ${esc(e.ritmoTxt)}</p>` : ""}
         <div class="ex-presc"><span><b>2 a 3</b> séries</span><span><b>${esc(e.reps)}</b></span><span><b>30 s a 1 min</b> de intervalo</span></div>
         <p class="ex-dica">${esc(e.dica)}</p>
         <details><summary>Como fazer</summary><ol>${e.passos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol><p class="ex-evite"><b>Evite:</b> ${esc(e.evite)}</p></details>
@@ -506,7 +565,7 @@ function renderForca(id) {
     </div>`).join("");
   bonecos = $$("#forcaLista .ex").map((card, i) => {
     const svg = $("svg", card), ex = tr.ex[i], desenhar = montarBoneco(svg, ex);
-    const b = { svg, ex, desenhar, k: 0, fase: i * 450, scrub: $(".ex-scrub", card), botao: $(".ex-fig", card), pausado: false };
+    const b = { svg, ex, desenhar, errado: false, k: 0, fase: i * 450, scrub: $(".ex-scrub", card), botao: $(".ex-fig", card), pausado: false };
     if (vistos) vistos.observe(svg); else svg._visivel = true;
     return b;
   });
@@ -613,6 +672,7 @@ document.addEventListener("click", (ev) => {
     case "fechar": fecharModal(); break;
     case "forca-tab": renderForca(el.dataset.id); break;
     case "forca-play": { const b = bonecos[+el.dataset.i]; if (b) pausarBoneco(+el.dataset.i, !b.pausado); break; }
+    case "forca-erro": { const i = +el.dataset.i, b = bonecos[i]; if (b) modoErro(i, !b.errado); break; }
     case "fechar-fundo": if (ev.target === el) fecharModal(); break;
   }
 });
