@@ -69,9 +69,13 @@
       <h2 class="tit imp">Como funciona</h2>
       <p class="lead">Cada dia tem uma função, e cada treino é um passo a mais que o da semana anterior. O corpo se adapta aos poucos.</p>
       <div class="grid3">
-        <div class="card"><div class="num">TER</div><h3>Corrida leve em trechos</h3><p>Corrida leve intercalada com caminhada. Por tempo.</p></div>
-        <div class="card card-tiro"><div class="num">QUI</div><h3>Corrida intervalada</h3><p>Trechos curtos mais rápidos (15 segundos a 1 minuto), com recuperação. Cada semana, um formato: pirâmide, escada, acelerações. Por tempo.</p></div>
-        <div class="card"><div class="num">SÁB</div><h3>Corrida leve por distância</h3><p>Trechos cada vez maiores, até os 5 km.</p></div>
+        <div class="card"><div class="num">TREINO 1</div><h3>Corrida leve em trechos</h3><p>Corrida leve intercalada com caminhada. Por tempo.</p></div>
+        <div class="card card-tiro"><div class="num">TREINO 2</div><h3>Corrida intervalada</h3><p>Trechos curtos mais rápidos (15 segundos a 1 minuto), com recuperação. Cada semana, um formato: pirâmide, escada, acelerações. Por tempo.</p></div>
+        <div class="card"><div class="num">TREINO 3</div><h3>Corrida leve por distância</h3><p>Trechos cada vez maiores, até os 5 km.</p></div>
+      </div>
+      <div class="card quando">
+        <h3>📅 Você escolhe os dias</h3>
+        <p>O ideal são <b>3 treinos por semana, em dias alternados</b>: um dia sim, um dia não, para o corpo descansar. Pode ser seg/qua/sex, ter/qui/sáb ou ter/qui/dom. Não deu 3? Faça 2. <b>Treinar 2 vezes é muito melhor do que não treinar.</b></p>
       </div>
       <h3 class="sub-tit">4 fases, como num jogo</h3>
       <p class="lead">Cada fase tem 2 semanas. Complete todos os treinos de uma fase para liberar a próxima.</p>
@@ -195,6 +199,7 @@
   <div class="wrap painel-topo">
     <div class="tag eu">Do zero aos 5 km</div>
     <h1 class="ola imp" id="ola">Bora, atleta.</h1>
+    <a class="btn btn-borda btn-peq btn-vestir" href="#antes" data-acao="ir-antes">👟 O que vestir e levar</a>
     <div class="card aviso-email hidden" id="avisoEmail">
       <h3>Receba os treinos da semana por e-mail</h3>
       <p>Todo domingo à noite, os seus próximos treinos na caixa de entrada.</p>
@@ -221,6 +226,7 @@
     <div class="wrap">
       <h2 class="tit imp">Sua planilha</h2>
       <p class="lead">Toque em um treino para ver o passo a passo e marcar como feito.</p>
+      <p class="quando-curto">📅 <b>3 treinos por semana, em dias alternados</b> (ex.: seg/qua/sex, ter/qui/sáb ou ter/qui/dom). Não deu 3? Faça 2: é muito melhor do que não treinar.</p>
       <div id="calendario"></div>
     </div>
   </section>
@@ -255,7 +261,7 @@
     </div>
   </section>
 
-  <section class="bloco">
+  <section class="bloco" id="antes">
     <div class="wrap">
       <h2 class="tit imp">Antes de começar</h2>
       <div class="dicas">

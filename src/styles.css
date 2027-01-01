@@ -458,3 +458,11 @@ html[data-tema="claro"] .ex-mov{color:#4a5c00}
   #impressao .imp-nota{margin:4px 0 0;color:#555;font-style:italic}
   #impressao footer{margin-top:10px;color:#555;font-size:10px}
 }
+
+/* Dias flexíveis e atalho "O que vestir" */
+.card.quando{margin-top:14px}
+.card.quando h3{margin:0 0 6px}
+.card.quando p{margin:0;color:var(--texto2);line-height:1.5}
+.quando-curto{margin:-4px 0 16px;font-size:14px;line-height:1.5;color:var(--texto2);border-left:3px solid var(--verde);padding:4px 0 4px 10px}
+.descanso{margin:10px 0 0;font-size:13px;color:var(--texto2);font-style:italic}
+.btn-vestir{display:inline-flex;margin:4px 0 14px}

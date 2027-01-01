@@ -277,7 +277,8 @@ function renderPainel() {
           <span class="o">${esc(t.principal)}</span>
           <span class="med">${t.medida}</span>
         </button>`).join("")}
-      </div></div>`;
+      </div>
+      <p class="descanso">😴 ${esc(DESCANSO[sem - 1])}</p></div>`;
       }).join("")}
     </div>`;
   }).join("");
@@ -453,7 +454,7 @@ function salvarPdf() {
     </div>`).join("");
   $("#impressao").innerHTML = `
     <header><b>EVOX Running Club</b> · Do zero aos 5 km${nome ? ` · Planilha de ${nome}` : ""}</header>
-    <p class="imp-regra">3 treinos por semana, em dias alternados (ex.: seg/qua/sex ou ter/qui/sáb). Antes de cada treino, 5 minutos (ou 400 m) de caminhada moderada; depois, 5 minutos (ou 400 m) de caminhada leve. Marque ✓ no quadrinho quando concluir.</p>
+    <p class="imp-regra">3 treinos por semana, em dias alternados (ex.: seg/qua/sex, ter/qui/sáb ou ter/qui/dom). Não deu 3? Faça 2. Antes de cada treino, 5 minutos (ou 400 m) de caminhada moderada; depois, 5 minutos (ou 400 m) de caminhada leve. Marque ✓ no quadrinho quando concluir.</p>
     <div class="imp-grade">${semanas}</div>
     <footer>Victor Rocha · CREF 034359-G/PR · Corra num ritmo em que dá para conversar. Dor que muda a passada: pare e procure um profissional de saúde.</footer>`;
   fecharModal();
@@ -863,6 +864,7 @@ document.addEventListener("click", (ev) => {
     case "salvar-email": salvarEmail(); break;
     case "fechar": fecharModal(); break;
     case "baixar": abrirBaixar(); break;
+    case "ir-antes": ev.preventDefault(); $("#antes").scrollIntoView({ behavior: "smooth", block: "start" }); break;
     case "instalar": instalarApp(); break;
     case "pdf": salvarPdf(); break;
     case "forca-tab": renderForca(el.dataset.id); break;

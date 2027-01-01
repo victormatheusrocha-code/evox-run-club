@@ -1,14 +1,14 @@
 // Conteúdo da planilha "Do zero aos 5 km" — EVOX Running Club
-// Terça e quinta por tempo; sábado por distância.
+// Treinos 1 e 2 por tempo; treino 3 por distância. Os dias da semana são livres (dias alternados).
 const AQ_TEMPO = "5 minutos de caminhada moderada.";
 const DQ_TEMPO = "5 minutos de caminhada leve.";
 const AQ_DIST = "400 metros de caminhada moderada.";
 const DQ_DIST = "400 metros de caminhada leve.";
 
 const TIPOS = {
-  ter: { dia: "Terça", tipo: "Corrida leve em trechos", curto: "Leve em trechos", medida: "Por tempo" },
-  qui: { dia: "Quinta", tipo: "Corrida intervalada", curto: "Intervalado", medida: "Por tempo" },
-  sab: { dia: "Sábado", tipo: "Corrida leve por distância", curto: "Distância", medida: "Por distância" },
+  ter: { dia: "Treino 1", tipo: "Corrida leve em trechos", curto: "Leve em trechos", medida: "Por tempo" },
+  qui: { dia: "Treino 2", tipo: "Corrida intervalada", curto: "Intervalado", medida: "Por tempo" },
+  sab: { dia: "Treino 3", tipo: "Corrida leve por distância", curto: "Distância", medida: "Por distância" },
 };
 
 // Fases: cada uma tem 2 semanas. A fase seguinte libera quando todos os
@@ -52,19 +52,30 @@ const SEMANAS = [
     sab: { titulo: "4 km com uma pausa", principal: "Corra 2,5 km, caminhe 200 metros e corra mais 1,5 km.", objetivo: "Completar 4 km de corrida com uma única pausa.", pse: "PSE 3–4" },
   },
   {
-    ter: { titulo: "Quinze minutos sem parar", principal: "Corra 15 minutos, caminhe 1 minuto e corra mais 8 minutos.", objetivo: "Correr 15 minutos seguidos: o ensaio para o sábado.", pse: "PSE 3–4" },
+    ter: { titulo: "Quinze minutos sem parar", principal: "Corra 15 minutos, caminhe 1 minuto e corra mais 8 minutos.", objetivo: "Correr 15 minutos seguidos: o ensaio para o treino 3.", pse: "PSE 3–4" },
     qui: { titulo: "Acelerações de 45 segundos", principal: "Corra 45 segundos em ritmo forte e 1 minuto e 15 segundos em corrida leve. Repita 8 vezes, sem caminhar.", objetivo: "16 minutos correndo, com acelerações mais longas no ritmo que você já conhece.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
-    sab: { titulo: "4 km sem parar", principal: "Corra 4 km sem parar. Se precisar, caminhe 1 minuto depois do 3º km e termine correndo.", objetivo: "Os mesmos 4 km do sábado passado, agora sem a pausa. Vá num ritmo em que dá para conversar.", pse: "PSE 3–4" },
+    sab: { titulo: "4 km sem parar", principal: "Corra 4 km sem parar. Se precisar, caminhe 1 minuto depois do 3º km e termine correndo.", objetivo: "Os mesmos 4 km da semana passada, agora sem a pausa. Vá num ritmo em que dá para conversar.", pse: "PSE 3–4" },
   },
   {
-    nota: "Terça e quinta ficam mais curtas para você chegar descansado ao sábado.",
+    nota: "Os treinos 1 e 2 ficam mais curtos para você chegar descansado ao treino 3.",
     ter: { titulo: "Vinte minutos", principal: "Corra 20 minutos sem parar.", objetivo: "20 minutos contínuos, bem confortável.", pse: "PSE 3–4" },
-    qui: { titulo: "Pernas soltas", principal: "Corra 30 segundos em ritmo forte e 1 minuto em corrida leve. Repita 6 vezes.", objetivo: "Deixar as pernas soltas para o sábado.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
+    qui: { titulo: "Pernas soltas", principal: "Corra 30 segundos em ritmo forte e 1 minuto em corrida leve. Repita 6 vezes.", objetivo: "Deixar as pernas soltas para o treino 3.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
     sab: { titulo: "Seus primeiros 5 km", principal: "Corra 5 km sem caminhar.", objetivo: "Completar os 5 km. Comece mais devagar do que você acha que precisa: o ritmo certo é o que dá para manter até o fim.", pse: "Corrida leve (PSE 3–4) no começo e, se estiver bem, corrida moderada (PSE 5) no último quilômetro" },
   },
 ];
 
 // Lista plana com ids estáveis: s1-ter, s1-qui, s1-sab ...
+// Frase do dia de descanso, uma por semana.
+const DESCANSO = [
+  "Dia de descanso também é treino: é nele que o corpo fica mais forte.",
+  "Descansar um dia entre os treinos é o que deixa você voltar melhor no próximo.",
+  "Perna cansada? É o corpo se adaptando. O descanso termina o serviço.",
+  "No dia livre, uma caminhada leve vale. Correr, só no próximo treino.",
+  "Dormir bem conta como treino. Sério.",
+  "Corpo descansado aguenta mais. Respeite o dia livre.",
+  "Falta pouco. O descanso de hoje é o fôlego de amanhã.",
+  "Semana da prova: descanse bem entre os treinos e chegue inteiro nos 5 km.",
+];
 const KM_SAB = [3.2, 3.3, 3.6, 3.8, 4.4, 5.0, 4.8, 5.8];
 const TREINOS = [];
 SEMANAS.forEach((s, i) => {
