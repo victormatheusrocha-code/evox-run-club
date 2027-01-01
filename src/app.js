@@ -80,6 +80,7 @@ function mostrar(id) {
   telas.forEach((t) => $("#" + t).classList.toggle("hidden", t !== id));
   $("#btnEntrar").classList.toggle("hidden", id !== "telaLanding");
   $("#btnSair").classList.toggle("hidden", id !== "telaPainel");
+  $("#btnBaixar").classList.toggle("hidden", id !== "telaPainel");
   window.scrollTo(0, 0);
 }
 function passo(n) {
@@ -398,6 +399,66 @@ function confete(cv) {
   })(t0);
 }
 function fecharModal() { $("#modalRaiz").innerHTML = ""; }
+
+// ===== Baixar: instalar como aplicativo (PWA) ou salvar a planilha em PDF =====
+let pedidoInstalar = null;
+window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); pedidoInstalar = e; });
+window.addEventListener("appinstalled", () => { pedidoInstalar = null; });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+const ehIphone = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const jaInstalado = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function abrirBaixar() {
+  let app;
+  if (jaInstalado()) app = `<p class="baixar-ok">✓ Você já está usando o aplicativo.</p>`;
+  else if (pedidoInstalar) app = `<button class="btn btn-verde" data-acao="instalar">Instalar agora</button>`;
+  else if (ehIphone()) app = `<ol class="baixar-passos"><li>Abra este site no <b>Safari</b>.</li><li>Toque em <b>Compartilhar</b> (o quadrado com a seta para cima).</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li></ol>`;
+  else app = `<ol class="baixar-passos"><li>Abra este site no <b>Chrome</b>.</li><li>Toque no menu <b>⋮</b>, no canto de cima.</li><li>Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</li></ol>`;
+  $("#modalRaiz").innerHTML = `
+    <div class="modal-fundo" data-acao="fechar-fundo">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloBaixar">
+        <button class="fechar" data-acao="fechar" aria-label="Fechar">×</button>
+        <div class="tag eu">Baixar</div>
+        <h3 class="imp" id="tituloBaixar">Leve a planilha com você</h3>
+        <div class="baixar-op">
+          <h4>📱 Instalar como aplicativo</h4>
+          <p>Um ícone na tela do celular, que abre direto no seu painel, sem procurar o site.</p>
+          ${app}
+        </div>
+        <div class="baixar-op">
+          <h4>📄 Salvar a planilha em PDF</h4>
+          <p>As 8 semanas e os 24 treinos numa folha, para imprimir e colar na geladeira. Na tela que abrir, escolha <b>Salvar como PDF</b>.</p>
+          <button class="btn btn-borda" data-acao="pdf">Salvar em PDF</button>
+        </div>
+      </div>
+    </div>`;
+}
+async function instalarApp() {
+  if (!pedidoInstalar) return abrirBaixar();
+  pedidoInstalar.prompt();
+  try { await pedidoInstalar.userChoice; } catch (e) {}
+  pedidoInstalar = null;
+  abrirBaixar();
+}
+function salvarPdf() {
+  const feitos = new Set((estado && estado.treinos) || []);
+  const nome = estado && estado.nome ? esc(estado.nome.split(" ")[0]) : "";
+  const semanas = SEMANAS.map((s, i) => `
+    <div class="imp-semana">
+      <h3>Semana ${i + 1} <span>Fase ${Math.ceil((i + 1) / 2)} · ${FASES[Math.ceil((i + 1) / 2) - 1].nome}</span></h3>
+      ${["ter", "qui", "sab"].map((d, k) => {
+        const t = TREINOS.find((x) => x.id === `s${i + 1}-${d}`);
+        return `<div class="imp-treino"><span class="imp-caixa">${feitos.has(t.id) ? "✓" : ""}</span><div><b>Treino ${k + 1} · ${esc(t.nome)}</b> <i>${esc(t.tipoCurto)}</i><br>${esc(t.principal)}</div></div>`;
+      }).join("")}
+      ${s.nota ? `<p class="imp-nota">${esc(s.nota)}</p>` : ""}
+    </div>`).join("");
+  $("#impressao").innerHTML = `
+    <header><b>EVOX Running Club</b> · Do zero aos 5 km${nome ? ` · Planilha de ${nome}` : ""}</header>
+    <p class="imp-regra">3 treinos por semana, em dias alternados (ex.: seg/qua/sex ou ter/qui/sáb). Antes de cada treino, 5 minutos (ou 400 m) de caminhada moderada; depois, 5 minutos (ou 400 m) de caminhada leve. Marque ✓ no quadrinho quando concluir.</p>
+    <div class="imp-grade">${semanas}</div>
+    <footer>Victor Rocha · CREF 034359-G/PR · Corra num ritmo em que dá para conversar. Dor que muda a passada: pare e procure um profissional de saúde.</footer>`;
+  fecharModal();
+  setTimeout(() => window.print(), 50);
+}
 
 async function marcar(id, feito) {
   const tr = TREINOS.find((x) => x.id === id);
@@ -801,6 +862,9 @@ document.addEventListener("click", (ev) => {
     case "enviar-post": enviarPost(); break;
     case "salvar-email": salvarEmail(); break;
     case "fechar": fecharModal(); break;
+    case "baixar": abrirBaixar(); break;
+    case "instalar": instalarApp(); break;
+    case "pdf": salvarPdf(); break;
     case "forca-tab": renderForca(el.dataset.id); break;
     case "forca-play": { const b = bonecos[+el.dataset.i]; if (b) pausarBoneco(+el.dataset.i, !b.pausado); break; }
     case "forca-mov": {
