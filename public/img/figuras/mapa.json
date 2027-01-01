@@ -1,0 +1,15 @@
+{
+  "_sobre": "Figuras do PDF 'Treinos de final de ano' (EVOX Personal Studio). Chave = nome do exercício no FORCA do site; valor = arquivo SVG nesta pasta. null = sem figura do PDF (manter o bonequinho animado).",
+  "Pogo jump": null,
+  "Agachamento": "agachamento.svg",
+  "Flexão de braço": "flexao-fechada.svg",
+  "Tríceps mergulho no banco": "triceps-banco.svg",
+  "Stiff unilateral": "aviao.svg",
+  "Good morning": "good-morning.svg",
+  "Superman": "superman.svg",
+  "Panturrilha unilateral": "panturrilha-no-degrau.svg",
+  "Elevação de quadril": "elevacao-de-quadril.svg",
+  "Mountain climber": "mountain-climber.svg",
+  "Prancha com toque no ombro": "prancha-tocando-os-ombros.svg",
+  "Prancha baixa": "prancha.svg"
+}
