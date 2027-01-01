@@ -193,7 +193,7 @@ const FORCA = [
       evite: "Dobrar o joelho de apoio para ajudar.", dest: ["shinN"], props: [{ tipo: "parede", x: 122 }],
       a: { t: 175, aN: [70, 95], aF: [66, 95], lN: [0, 0, 90], lF: [0, -120, -150], fix: ["toeN", 88, 108] },
       b: { t: 175, aN: [64, 100], aF: [60, 100], lN: [0, 0, 50], lF: [0, -120, -150], fix: ["toeN", 88, 108]  },
-      seta: "hip", ritmoTxt: "Sobe em 1 s, desce em 3 s",
+      seta: "ankleN", ritmoTxt: "Sobe em 1 s, desce em 3 s",
       erro: { txt: "Joelho dobrando", porque: "A coxa ajuda e a panturrilha trabalha menos. Joelho de apoio esticado.", b: { lN: [14, -20, 50] } } },
     { fig: "mountain-climber.svg", nome: "Mountain climber", musc: "Abdômen e ombros", reps: "8 a 12 de cada lado", ritmo: "rapido", dica: "Em prancha alta, traga um joelho de cada vez em direção ao peito.",
       passos: ["Mãos no chão embaixo dos ombros, corpo reto.", "Traga um joelho em direção ao peito e volte.", "Alterne as pernas num ritmo constante."],
