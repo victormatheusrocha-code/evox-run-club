@@ -412,7 +412,7 @@ html[data-tema="claro"] .ex-presc span.on{color:#000;border-color:#7a9400}
 html[data-tema="claro"] .ex-fases span.on{color:#5d7300}
 html[data-tema="claro"] .ex-mov{color:#4a5c00}
 /* Bonequinhos no estilo das figuras do PDF */
-.ex .ex-fig{background:#ebe9e4}
+.ex .ex-fig{background:#ebe9e4;aspect-ratio:2/1}
 .ex svg.pdf .peca{fill:#0d0d0d;stroke:#eceae6;stroke-width:1.5;stroke-linejoin:round}
 .ex svg.pdf .peca.longe{fill:#a19e98}
 .ex svg.pdf .chao-pdf{fill:#c7ef08}
@@ -428,4 +428,4 @@ html[data-tema="claro"] .ex-mov{color:#4a5c00}
 /* Figura do PDF como resumo, menor, embaixo do bonequinho animado */
 .ex .ex-foto{display:flex;align-items:center;gap:10px;margin:12px 14px 0;padding:6px 10px;border:1px solid var(--cinza2);border-radius:12px;background:#ebe9e4}
 .ex .ex-foto span{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6b6a65;writing-mode:vertical-rl;transform:rotate(180deg)}
-.ex .ex-foto img{flex:1;min-width:0;max-height:96px;object-fit:contain}
+.ex .ex-foto img{flex:1;min-width:0;max-height:180px;object-fit:contain}

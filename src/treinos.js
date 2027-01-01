@@ -33,7 +33,7 @@ const SEMANAS = [
   },
   {
     ter: { titulo: "Menos pausa, mais corrida", principal: "Corra 2 minutos e caminhe 1 minuto e 30 segundos. Repita 5 vezes.", objetivo: "Correr com menos tempo de caminhada entre os trechos.", pse: "PSE 3–4" },
-    qui: { titulo: "Dez acelerações", principal: "Corra 30 segundos em ritmo forte e caminhe 1 minuto e 30 segundos. Repita 10 vezes.", objetivo: "Completar as 10 acelerações com boa postura até o final.", pse: "PSE 6–7 nos trechos fortes" },
+    qui: { titulo: "Primeira pirâmide", principal: "Corra em ritmo forte 30 segundos, 45 segundos, 1 minuto, 1 minuto, 45 segundos e 30 segundos. Caminhe 1 minuto e 30 segundos depois de cada um.", objetivo: "Subir e descer a pirâmide no mesmo ritmo: o último trecho tão bom quanto o primeiro.", pse: "PSE 6–7 nos trechos fortes" },
     sab: { titulo: "Dois quilômetros", principal: "Corra 500 metros e caminhe 200 metros. Repita 4 vezes.", objetivo: "Completar 2 km de corrida no total.", pse: "PSE 3–4" },
   },
   {
@@ -42,19 +42,19 @@ const SEMANAS = [
     sab: { titulo: "Trechos de 800 metros", principal: "Corra 800 metros e caminhe 200 metros. Repita 3 vezes.", objetivo: "Completar 2,4 km de corrida no total.", pse: "PSE 3–4" },
   },
   {
-    ter: { titulo: "Trechos longos", principal: "Corra 4 minutos e 30 segundos e caminhe 1 minuto e 30 segundos. Repita 3 vezes.", objetivo: "Trechos mais longos, mantendo a respiração tranquila.", pse: "PSE 3–4" },
-    qui: { titulo: "Forte, trote e caminhada", principal: "Corra 30 segundos em ritmo forte, depois 30 segundos de corrida leve e 30 segundos de caminhada. Repita 10 vezes.", objetivo: "Começar a trocar parte da caminhada por corrida leve.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
+    ter: { titulo: "Cinco minutos", principal: "Corra 5 minutos e caminhe 1 minuto e 30 segundos. Repita 3 vezes.", objetivo: "Trechos mais longos, mantendo a respiração tranquila.", pse: "PSE 3–4" },
+    qui: { titulo: "Escada que encurta", principal: "Em ritmo forte: 2 vezes 1 minuto, 4 vezes 30 segundos e 4 vezes 15 segundos. Depois de cada trecho forte, faça o mesmo tempo em corrida leve ou caminhada.", objetivo: "Os trechos ficam mais curtos e um pouco mais rápidos. Comece a trocar a caminhada por corrida leve.", pse: "PSE 6–7 nos trechos fortes e 3–4 na recuperação" },
     sab: { titulo: "Um quilômetro inteiro", principal: "Corra 1 km e caminhe 200 metros. Repita 3 vezes.", objetivo: "Correr 1 km inteiro sem parar, 3 vezes.", pse: "PSE 3–4" },
   },
   {
-    ter: { titulo: "Seis minutos seguidos", principal: "Corra 6 minutos e caminhe 1 minuto. Repita 3 vezes.", objetivo: "Só 1 minuto de caminhada entre trechos de 6 minutos.", pse: "PSE 3–4" },
+    ter: { titulo: "Oito minutos seguidos", principal: "Corra 8 minutos e caminhe 1 minuto. Repita 2 vezes. Depois, corra mais 5 minutos.", objetivo: "Só 1 minuto de caminhada entre trechos de 8 minutos.", pse: "PSE 3–4" },
     qui: { titulo: "Quinze minutos correndo", principal: "Corra 30 segundos em ritmo forte e 1 minuto em corrida leve. Repita 10 vezes, sem caminhar entre as acelerações.", objetivo: "15 minutos correndo, alternando corrida forte e corrida leve.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
-    sab: { titulo: "3,5 km com uma pausa", principal: "Corra 2 km, caminhe 200 metros e corra mais 1,5 km.", objetivo: "Completar 3,5 km de corrida com uma única pausa.", pse: "PSE 3–4" },
+    sab: { titulo: "4 km com uma pausa", principal: "Corra 2,5 km, caminhe 200 metros e corra mais 1,5 km.", objetivo: "Completar 4 km de corrida com uma única pausa.", pse: "PSE 3–4" },
   },
   {
-    ter: { titulo: "Dez minutos sem parar", principal: "Corra 10 minutos e caminhe 1 minuto. Repita 2 vezes.", objetivo: "Correr 10 minutos seguidos, duas vezes.", pse: "PSE 3–4" },
-    qui: { titulo: "Doze acelerações", principal: "Corra 30 segundos em ritmo forte e 1 minuto em corrida leve. Repita 12 vezes, sem caminhar entre as acelerações.", objetivo: "18 minutos correndo, alternando corrida forte e corrida leve.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
-    sab: { titulo: "4 km sem parar", principal: "Corra 4 km sem parar.", objetivo: "Completar 4 km contínuos, num ritmo em que dá para conversar.", pse: "PSE 3–4" },
+    ter: { titulo: "Quinze minutos sem parar", principal: "Corra 15 minutos, caminhe 1 minuto e corra mais 8 minutos.", objetivo: "Correr 15 minutos seguidos: o ensaio para o sábado.", pse: "PSE 3–4" },
+    qui: { titulo: "Acelerações de 45 segundos", principal: "Corra 45 segundos em ritmo forte e 1 minuto e 15 segundos em corrida leve. Repita 8 vezes, sem caminhar.", objetivo: "16 minutos correndo, com acelerações mais longas no ritmo que você já conhece.", pse: "PSE 6–7 nos trechos fortes e 3–4 na corrida leve" },
+    sab: { titulo: "4 km sem parar", principal: "Corra 4 km sem parar. Se precisar, caminhe 1 minuto depois do 3º km e termine correndo.", objetivo: "Os mesmos 4 km do sábado passado, agora sem a pausa. Vá num ritmo em que dá para conversar.", pse: "PSE 3–4" },
   },
   {
     nota: "Terça e quinta ficam mais curtas para você chegar descansado ao sábado.",
@@ -65,7 +65,7 @@ const SEMANAS = [
 ];
 
 // Lista plana com ids estáveis: s1-ter, s1-qui, s1-sab ...
-const KM_SAB = [3.2, 3.3, 3.6, 3.8, 4.4, 4.5, 4.8, 5.8];
+const KM_SAB = [3.2, 3.3, 3.6, 3.8, 4.4, 5.0, 4.8, 5.8];
 const TREINOS = [];
 SEMANAS.forEach((s, i) => {
   ["ter", "qui", "sab"].forEach((d) => {
@@ -137,12 +137,13 @@ const FORCA = [
       erro: { txt: "Quadril caindo", porque: "A lombar trabalha no lugar do abdômen. Mantenha o corpo reto como uma tábua.", b: { t: 125, lN: [-83.8, -83.8, 10], lF: [-83.8, -83.8, 10] } } },
   ] },
   { id: "B", nome: "Puxar", foco: "Parte de trás do corpo: posterior de coxa, glúteo e costas.", corrida: [
-    { nome: "Saltito frente e trás", musc: "Panturrilha e tornozelo", porFase: ["2 × 10 saltos", "2 × 15 saltos", "3 × 15 saltos", "3 × 20 saltos"], ritmo: "salto", ritmoTxt: "Saltos baixos e rápidos, sem barulho",
-      dica: "Pés juntos, salte para a frente e para trás de uma linha no chão.",
-      passos: ["Fique atrás de uma linha no chão, pés juntos.", "Salte baixinho para a frente da linha e volte para trás.", "Toque o chão com a ponta dos pés e já suba de novo."],
-      evite: "Saltar alto ou cair com o calcanhar.", dest: ["shinN", "shinF", "footN"], props: [{ tipo: "linha", x: 92 }],
-      a: { t: 180, aN: [10, 30], aF: [-8, 20], lN: [8, -6, 55], lF: [10, -4, 55], fix: ["toeN", 84, 108] },
-      b: { t: 178, aN: [8, 24], aF: [-6, 16], lN: [2, -2, 30], lF: [4, 0, 30], fix: ["toeN", 100, 97] } },
+    { nome: "Saltito tesoura", musc: "Panturrilha e coordenação da passada", porFase: ["2 × 10 trocas", "2 × 15 trocas", "3 × 15 trocas", "3 × 20 trocas"], ritmo: "rapido", tempo: [90, 520, 90, 520], ritmoTxt: "Saltinho baixo a cada troca de perna",
+      dica: "Um pé à frente e o outro atrás. A cada saltinho, troque as pernas, com os braços como na corrida.",
+      passos: ["Em pé, um pé um pouco à frente do outro.", "Dê um saltinho baixo e troque a posição dos pés no ar.", "Aterrisse na ponta dos pés e já troque de novo. Braço contrário à perna, como na corrida."],
+      evite: "Abrir demais as pernas ou saltar alto.", dest: ["thighN", "shinN", "thighF", "shinF"],
+      a: { t: 180, aN: [-28, 5], aF: [28, 95], lN: [22, -2, 95], lF: [-18, -40, 55], fix: ["hip", 92, 62] },
+      b: { t: 180, aN: [28, 95], aF: [-28, 5], lN: [-18, -40, 55], lF: [22, -2, 95], fix: ["hip", 92, 62] },
+      erro: { txt: "Passo grande demais", porque: "Perna longe do corpo freia e pesa no joelho. Troca curta, pés perto do quadril.", a: { lN: [42, 0, 95], lF: [-38, -40, 55] }, b: { lN: [-38, -40, 55], lF: [42, 0, 95] } } },
     { nome: "Skip baixo", musc: "Passada e panturrilha", porFase: ["2 × 20 s", "2 × 30 s", "3 × 30 s", "3 × 30 s, mais rápido"], ritmo: "rapido", ritmoTxt: "Passos curtos e rápidos, na ponta dos pés",
       dica: "Corridinha no lugar, joelho baixo e pés rápidos.",
       passos: ["Em pé, tronco alto.", "Corra no lugar tirando o pé pouco do chão, com o joelho baixo.", "Pise na ponta do pé, embaixo do quadril, e acompanhe com os braços."],

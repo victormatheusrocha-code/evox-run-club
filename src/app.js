@@ -341,7 +341,7 @@ function abrirTreino(id) {
 const FRASE_FASE = {
   1: "Você saiu do zero. As duas semanas mais difíceis já ficaram para trás.",
   2: "Seu fôlego já não é o mesmo do começo. Dá para sentir, né?",
-  3: "Agora você corre de verdade: 3,5 km com uma pausa só.",
+  3: "Agora você corre de verdade: 4 km com uma pausa só.",
   4: "Do zero aos 5 km. Você agora é corredor(a).",
 };
 function comemorarFase(n) {
@@ -476,7 +476,7 @@ function poseEntre(A, B, k) {
 // Ritmo do movimento: pausa, ida (mais lenta), pausa, volta. Salto em parábola; isometria "respirando".
 const suave = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * x * (x * (6 * x - 15) + 10));
 function fase(ex, ms) {
-  if (ex.ritmo === "salto") { const p = (ms % 620) / 620; return 4 * p * (1 - p); }
+  if (ex.ritmo === "salto") { const p = (ms % 760) / 760; return 4 * p * (1 - p); }
   if (ex.segure) return 0.5 - 0.5 * Math.cos(((ms % 3600) / 3600) * 2 * Math.PI);
   const [h1, ida, h2, volta] = ex.tempo || (ex.ritmo === "rapido" ? [60, 420, 60, 420] : [450, 2000, 400, 1000]);
   let x = ms % (h1 + ida + h2 + volta);
