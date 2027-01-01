@@ -663,9 +663,8 @@ function cardEx(e, i, n, fz) {
     : `<div class="ex-presc"><span><b>2</b> séries</span><span><b>${esc(e.reps)}</b></span><span><b>30 s a 1 min</b> de intervalo</span></div>`;
   return `
     <div class="ex card${e.fig ? " com-foto" : ""}">
-      ${e.fig ? `<div class="ex-foto"><img src="img/figuras/${e.fig}" alt="Figura do exercício ${esc(e.nome)}: posição 1 e posição 2" loading="lazy"></div>
-      <button type="button" class="ex-mov" data-acao="forca-mov" aria-expanded="false">▶ Ver em movimento</button>
-      <div class="ex-anim" hidden>${anim}</div>` : anim}
+      ${anim}
+      ${e.fig ? `<div class="ex-foto"><span>Resumo</span><img src="img/figuras/${e.fig}" alt="Figura do exercício ${esc(e.nome)}: posição 1 e posição 2" loading="lazy"></div>` : ""}
       <div class="ex-txt">
         <div class="ex-num">${n}</div>
         <h3>${esc(e.nome)}</h3>
