@@ -392,3 +392,22 @@ html[data-tema] .card-tiro .num,html[data-tema] .modal .chip-tiro{color:var(--ve
 @keyframes destranca{0%{transform:none}40%{transform:rotate(-14deg) scale(1.15)}70%{transform:rotate(10deg) scale(1.15)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){.festa,.medalha,.medalha i,.festa-prox .cadeado{animation:none}}
 .fase{scroll-margin-top:76px}
+/* Fortalecimento: bloco de corrida + força, figuras do PDF */
+.forca-seg{font-size:13.5px;color:var(--texto2);border-left:3px solid var(--vermelho);padding:4px 0 4px 10px;margin:4px 0 14px}
+.forca-parte{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:17px;margin:22px 0 10px;text-transform:uppercase;letter-spacing:.5px}
+.forca-parte span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--verde);color:#000;font-size:13px;font-weight:800;align-self:center}
+.forca-parte small{font-size:12.5px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--texto2)}
+.forca-lista{display:grid;gap:14px}
+.forca-lista .forca-parte{grid-column:1/-1;margin-bottom:-4px}
+.ex-foto{background:#ebe9e4;border-bottom:1px solid var(--cinza2);padding:10px 12px}
+.ex-foto img{display:block;width:100%;max-height:230px;object-fit:contain}
+.ex-mov{display:block;width:calc(100% - 28px);margin:12px 14px 0;padding:10px;border-radius:12px;border:1px solid var(--cinza2);background:transparent;color:var(--verde);font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.ex-anim{margin-top:10px;border-top:1px solid var(--cinza2)}
+.ex-anim[hidden]{display:none}
+.ex-presc span.on{border-color:var(--verde);color:#fff}
+.ex-fases{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--texto2);margin:-4px 0 10px}
+.ex-fases span.on{color:var(--verde);font-weight:700}
+.linha-chao{stroke:var(--vermelho);stroke-width:2.2;stroke-linecap:round}
+html[data-tema="claro"] .ex-presc span.on{color:#000;border-color:#7a9400}
+html[data-tema="claro"] .ex-fases span.on{color:#5d7300}
+html[data-tema="claro"] .ex-mov{color:#4a5c00}

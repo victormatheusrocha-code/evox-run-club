@@ -516,6 +516,7 @@ function montarBoneco(svg, ex, errado) {
   add("line", { x1: -200, y1: 111.5, x2: 400, y2: 111.5, class: "chao" });
   (ex.props || []).forEach((p) => {
     if (p.tipo === "parede") add("line", { x1: p.x, y1: -20, x2: p.x, y2: 111.5, class: "prop" });
+    if (p.tipo === "linha") add("line", { x1: p.x - 0.1, y1: 104, x2: p.x + 0.1, y2: 111.5, class: "linha-chao" });
     if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 2.5, class: "prop" });
   });
   // Fantasma: a posição final correta, clarinha, atrás do bonequinho (no modo erro, mostra o certo).
@@ -601,12 +602,13 @@ function pausarBoneco(i, pausar) {
   b.botao.classList.toggle("pausado", pausar);
   b.botao.setAttribute("aria-label", (pausar ? "Continuar" : "Pausar") + " a demonstração de " + b.ex.nome);
 }
-function renderForca(id) {
-  const tr = FORCA.find((t) => t.id === id);
-  $("#forcaTabs").innerHTML = FORCA.map((t) => `<button type="button" class="${t.id === id ? "on" : ""}" data-acao="forca-tab" data-id="${t.id}" aria-pressed="${t.id === id}"><b>Treino ${t.id}</b><span>${esc(t.nome)}</span></button>`).join("");
-  $("#forcaFoco").textContent = tr.foco;
-  $("#forcaLista").innerHTML = tr.ex.map((e, i) => `
-    <div class="ex card">
+function faseDoAtleta() {
+  const feitos = new Set((estado && estado.treinos) || []);
+  let n = 1; for (const fz of FASES) if (faseLiberada(fz.n, feitos)) n = fz.n;
+  return n;
+}
+function cardEx(e, i, n, fz) {
+  const anim = `
       <button type="button" class="ex-fig" data-acao="forca-play" data-i="${i}">
         <svg aria-hidden="true" data-ex="${i}"></svg>
         ${e.segure ? `<span class="ex-tag">segure</span>` : e.ritmo === "salto" ? `<span class="ex-tag">salto</span>` : ""}
@@ -614,19 +616,38 @@ function renderForca(id) {
         <span class="ex-play" aria-hidden="true"></span>
       </button>
       <input class="ex-scrub" type="range" min="0" max="1000" value="0" data-i="${i}" aria-label="Ver o movimento de ${esc(e.nome)} quadro a quadro">
-      ${e.erro ? `<div class="ex-erro-linha"><button type="button" class="ex-erro" data-acao="forca-erro" data-i="${i}" aria-pressed="false">✗ Ver erro comum</button><p class="ex-erro-txt">${esc(e.erro.porque)}</p></div>` : ""}
+      ${e.erro ? `<div class="ex-erro-linha"><button type="button" class="ex-erro" data-acao="forca-erro" data-i="${i}" aria-pressed="false">✗ Ver erro comum</button><p class="ex-erro-txt">${esc(e.erro.porque)}</p></div>` : ""}`;
+  const presc = e.porFase
+    ? `<div class="ex-presc"><span class="on"><b>Fase ${fz}:</b> ${esc(e.porFase[fz - 1])}</span><span><b>30 s</b> de intervalo</span></div>
+        <p class="ex-fases">${e.porFase.map((x, k) => `<span class="${k + 1 === fz ? "on" : ""}">F${k + 1} · ${esc(x)}</span>`).join("")}</p>`
+    : `<div class="ex-presc"><span><b>2</b> séries</span><span><b>${esc(e.reps)}</b></span><span><b>30 s a 1 min</b> de intervalo</span></div>`;
+  return `
+    <div class="ex card${e.fig ? " com-foto" : ""}">
+      ${e.fig ? `<div class="ex-foto"><img src="img/figuras/${e.fig}" alt="Figura do exercício ${esc(e.nome)}: posição 1 e posição 2" loading="lazy"></div>
+      <button type="button" class="ex-mov" data-acao="forca-mov" aria-expanded="false">▶ Ver em movimento</button>
+      <div class="ex-anim" hidden>${anim}</div>` : anim}
       <div class="ex-txt">
-        <div class="ex-num">${i + 1}</div>
+        <div class="ex-num">${n}</div>
         <h3>${esc(e.nome)}</h3>
         <p class="ex-musc">${esc(e.musc)}</p>
         ${e.ritmoTxt ? `<p class="ex-ritmo">⏱ ${esc(e.ritmoTxt)}</p>` : ""}
-        <div class="ex-presc"><span><b>2 a 3</b> séries</span><span><b>${esc(e.reps)}</b></span><span><b>30 s a 1 min</b> de intervalo</span></div>
+        ${presc}
         <p class="ex-dica">${esc(e.dica)}</p>
         <details><summary>Como fazer</summary><ol>${e.passos.map((p) => `<li>${esc(p)}</li>`).join("")}</ol><p class="ex-evite"><b>Evite:</b> ${esc(e.evite)}</p></details>
       </div>
-    </div>`).join("");
+    </div>`;
+}
+function renderForca(id) {
+  const tr = FORCA.find((t) => t.id === id), fz = faseDoAtleta(), todos = [...tr.corrida, ...tr.ex];
+  $("#forcaTabs").innerHTML = FORCA.map((t) => `<button type="button" class="${t.id === id ? "on" : ""}" data-acao="forca-tab" data-id="${t.id}" aria-pressed="${t.id === id}"><b>Treino ${t.id}</b><span>${esc(t.nome)}</span></button>`).join("");
+  $("#forcaFoco").textContent = tr.foco;
+  $("#forcaLista").innerHTML =
+    `<h3 class="forca-parte"><span>1</span> Bloco de corrida <small>5 min · saltos e educativos</small></h3>` +
+    tr.corrida.map((e, i) => cardEx(e, i, i + 1, fz)).join("") +
+    `<h3 class="forca-parte"><span>2</span> Força <small>10 a 15 min · 2 séries</small></h3>` +
+    tr.ex.map((e, i) => cardEx(e, tr.corrida.length + i, tr.corrida.length + i + 1, fz)).join("");
   bonecos = $$("#forcaLista .ex").map((card, i) => {
-    const svg = $("svg", card), ex = tr.ex[i], desenhar = montarBoneco(svg, ex);
+    const svg = $("svg", card), ex = todos[i], desenhar = montarBoneco(svg, ex);
     const b = { svg, ex, desenhar, errado: false, k: 0, fase: i * 450, scrub: $(".ex-scrub", card), botao: $(".ex-fig", card), pausado: false };
     if (vistos) vistos.observe(svg); else svg._visivel = true;
     return b;
@@ -743,6 +764,11 @@ document.addEventListener("click", (ev) => {
     case "fechar": fecharModal(); break;
     case "forca-tab": renderForca(el.dataset.id); break;
     case "forca-play": { const b = bonecos[+el.dataset.i]; if (b) pausarBoneco(+el.dataset.i, !b.pausado); break; }
+    case "forca-mov": {
+      const card = el.closest(".ex"), box = $(".ex-anim", card), abrir = box.hidden;
+      box.hidden = !abrir; el.setAttribute("aria-expanded", abrir); el.textContent = abrir ? "✕ Fechar o movimento" : "▶ Ver em movimento";
+      break;
+    }
     case "forca-erro": { const i = +el.dataset.i, b = bonecos[i]; if (b) modoErro(i, !b.errado); break; }
     case "fechar-fundo": if (ev.target === el) fecharModal(); break;
   }
