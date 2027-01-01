@@ -132,7 +132,7 @@ const FORCA = [
       passos: ["Prancha com os braços esticados e os pés um pouco afastados.", "Tire uma mão do chão e toque o ombro oposto.", "Volte e troque de mão."],
       evite: "Girar o quadril a cada toque.", dest: ["upN", "foreN", "torso"],
       a: { t: 107.8, aN: [0, 0], aF: [0, 0], lN: [-72.2, -72.2, 10], lF: [-72.2, -72.2, 10], fix: ["handF", 112, 108] },
-      b: { t: 107.8, aN: [55, -125], aF: [0, 0], lN: [-72.2, -72.2, 10], lF: [-72.2, -72.2, 10], fix: ["handF", 112, 108] },
+      b: { t: 107.8, aN: [-50, 130], aF: [0, 0], lN: [-72.2, -72.2, 10], lF: [-72.2, -72.2, 10], fix: ["handF", 112, 108] },
       seta: "handN", ritmoTxt: "Toque leve, com o quadril parado",
       erro: { txt: "Quadril caindo", porque: "A lombar trabalha no lugar do abdômen. Mantenha o corpo reto como uma tábua.", b: { t: 125, lN: [-83.8, -83.8, 10], lF: [-83.8, -83.8, 10] } } },
   ] },

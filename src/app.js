@@ -495,8 +495,8 @@ const comErro = (base, mud) => (mud ? Object.assign({}, base, mud) : base);
 let idSeta = 0;
 // Estilo das figuras do PDF: partes "cheias", mais grossas perto do corpo, separadas por um contorno claro.
 // [largura no início, largura no fim] de cada parte, em unidades do desenho.
-const LARG = { upF: [8, 6.4], foreF: [6.4, 5], thighF: [13.5, 9.5], shinF: [9.5, 6.6], footF: [6.2, 4.6],
-  torso: [15.5, 18], thighN: [13.5, 9.5], shinN: [9.5, 6.6], footN: [6.2, 4.6], upN: [8, 6.4], foreN: [6.4, 5] };
+const LARG = { upF: [6.6, 5.4], foreF: [5.4, 4.4], thighF: [11, 8], shinF: [8, 5.8], footF: [5.4, 4.2],
+  torso: [12.5, 12], thighN: [11, 8], shinN: [8, 5.8], footN: [5.4, 4.2], upN: [6.6, 5.4], foreN: [5.4, 4.4] };
 // Contorno de uma parte: ao longo de uma curva (de p até q, controle c), com pontas arredondadas.
 function peca(p, q, c, w0, w1) {
   const pts = [], N = c ? 8 : 1, esq = [], dir = [];
