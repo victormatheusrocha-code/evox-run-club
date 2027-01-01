@@ -411,3 +411,17 @@ html[data-tema] .card-tiro .num,html[data-tema] .modal .chip-tiro{color:var(--ve
 html[data-tema="claro"] .ex-presc span.on{color:#000;border-color:#7a9400}
 html[data-tema="claro"] .ex-fases span.on{color:#5d7300}
 html[data-tema="claro"] .ex-mov{color:#4a5c00}
+/* Bonequinhos no estilo das figuras do PDF */
+.ex .ex-fig{background:#ebe9e4}
+.ex svg.pdf .peca{fill:#0d0d0d;stroke:#eceae6;stroke-width:1.5;stroke-linejoin:round}
+.ex svg.pdf .peca.longe{fill:#a19e98}
+.ex svg.pdf .chao-pdf{fill:#c7ef08}
+.ex svg.pdf .prop{fill:#c9c6bf;stroke:none}
+.ex svg.pdf .fantasma-pdf{opacity:.12}.ex svg.pdf .fantasma-pdf path,.ex svg.pdf .fantasma-pdf ellipse{fill:#0d0d0d}
+.ex svg.pdf .seta-pdf{fill:none;stroke:#ff0000;stroke-width:2.8;stroke-linecap:round}
+.ex svg.pdf .seta-ponta-pdf{fill:#ff0000}
+.ex svg.pdf.errado .peca{fill:#b3141b}
+.ex svg.pdf.errado .peca.longe{fill:#e49a9d}
+.ex .ex-tag{color:#4a5c00}
+.ex .ex-play{background:rgba(0,0,0,.55);border-color:transparent}
+.ex .ex-tag-erro{color:#fff;background:#e5262d}

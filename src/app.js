@@ -493,15 +493,53 @@ function caminhoTronco(J, cv) {
 }
 const comErro = (base, mud) => (mud ? Object.assign({}, base, mud) : base);
 let idSeta = 0;
+// Estilo das figuras do PDF: partes "cheias", mais grossas perto do corpo, separadas por um contorno claro.
+// [largura no início, largura no fim] de cada parte, em unidades do desenho.
+const LARG = { upF: [8, 6.4], foreF: [6.4, 5], thighF: [13.5, 9.5], shinF: [9.5, 6.6], footF: [6.2, 4.6],
+  torso: [15.5, 18], thighN: [13.5, 9.5], shinN: [9.5, 6.6], footN: [6.2, 4.6], upN: [8, 6.4], foreN: [6.4, 5] };
+// Contorno de uma parte: ao longo de uma curva (de p até q, controle c), com pontas arredondadas.
+function peca(p, q, c, w0, w1) {
+  const pts = [], N = c ? 8 : 1, esq = [], dir = [];
+  const em = (t) => (c ? [(1 - t) * (1 - t) * p[0] + 2 * (1 - t) * t * c[0] + t * t * q[0], (1 - t) * (1 - t) * p[1] + 2 * (1 - t) * t * c[1] + t * t * q[1]] : [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+  const der = (t) => (c ? [2 * (1 - t) * (c[0] - p[0]) + 2 * t * (q[0] - c[0]), 2 * (1 - t) * (c[1] - p[1]) + 2 * t * (q[1] - c[1])] : [q[0] - p[0], q[1] - p[1]]);
+  let ang0 = 0, ang1 = 0;
+  for (let k = 0; k <= N; k++) {
+    const t = k / N, m = em(t), d = der(t), L = Math.hypot(d[0], d[1]) || 1, nx = -d[1] / L, ny = d[0] / L, w = (w0 + (w1 - w0) * t) / 2;
+    esq.push([m[0] + nx * w, m[1] + ny * w]); dir.push([m[0] - nx * w, m[1] - ny * w]);
+    if (k === 0) ang0 = Math.atan2(ny, nx); if (k === N) ang1 = Math.atan2(ny, nx);
+  }
+  const tampa = (cx, cy, r, a0, sentido) => { const o = []; for (let k = 1; k < 7; k++) { const a = a0 + sentido * Math.PI * k / 7; o.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return o; };
+  pts.push(...esq, ...tampa(q[0], q[1], w1 / 2, ang1, -1), ...dir.reverse(), ...tampa(p[0], p[1], w0 / 2, ang0 + Math.PI, -1));
+  return "M" + pts.map((z) => z[0].toFixed(1) + " " + z[1].toFixed(1)).join("L") + "Z";
+}
+function controleTronco(J, cv) {
+  const [x0, y0] = J.hip, [x1, y1] = J.neck, d = Math.hypot(x1 - x0, y1 - y0) || 1;
+  return [(x0 + x1) / 2 + ((y1 - y0) / d) * cv * 2, (y0 + y1) / 2 - ((x1 - x0) / d) * cv * 2];
+}
+function formaParte(k, J, P) {
+  const [, de, ate] = PARTES.find((x) => x[0] === k), p = J[de], q = J[ate];
+  if (!p || !q) return null;
+  const [w0, w1] = LARG[k];
+  if (k === "torso") { // do quadril até um pouco abaixo do pescoço (o ombro)
+    const c = controleTronco(J, P.cv || 0), qq = [q[0] + (p[0] - q[0]) * 0.1, q[1] + (p[1] - q[1]) * 0.1];
+    return peca(p, qq, c, w0, w1);
+  }
+  return peca(p, q, null, w0, w1);
+}
+function formaCabeca(J) { // cabeça oval na direção do pescoço, com um pescoço curto
+  const [nx, ny] = J.neck, [hx, hy] = J.head, a = Math.atan2(hy - ny, hx - nx) * 180 / Math.PI;
+  const cx = nx + (hx - nx) * 0.78, cy = ny + (hy - ny) * 0.78;
+  return { pesc: peca([nx, ny], [nx + (hx - nx) * 0.45, ny + (hy - ny) * 0.45], null, 6, 6), cx, cy, a };
+}
 function montarBoneco(svg, ex, errado) {
   svg.textContent = "";
+  svg.classList.add("pdf");
   svg.classList.toggle("errado", !!errado);
   const add = (tag, at, pai = svg) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); pai.appendChild(e); return e; };
   const f = (n) => n.toFixed(1);
   const pa = errado && ex.erro ? comErro(ex.a, ex.erro.a) : ex.a, pb = errado && ex.erro ? comErro(ex.b, ex.erro.b) : ex.b;
   const hA = quadrilDa(pa), hB = quadrilDa(pb);
   const juntas = (A, B, ha, hb, k) => cinematica(poseEntre(A, B, k), [mistura(ha[0], hb[0], k), mistura(ha[1], hb[1], k)]);
-  // Enquadramento: considera o jeito certo e o errado, para a câmera não pular ao trocar.
   let bx0 = 999, bx1 = -999, by0 = 999;
   const poses = [[ex.a, ex.b]]; if (ex.erro) poses.push([comErro(ex.a, ex.erro.a), comErro(ex.b, ex.erro.b)]);
   for (const [A, B] of poses) {
@@ -509,69 +547,71 @@ function montarBoneco(svg, ex, errado) {
     for (let k = 0; k <= 1.001; k += 0.1) for (const z of Object.values(juntas(A, B, ha, hb, k))) if (z) { bx0 = Math.min(bx0, z[0]); bx1 = Math.max(bx1, z[0]); by0 = Math.min(by0, z[1]); }
   }
   (ex.props || []).forEach((p) => { if (p.tipo === "degrau") { bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x + p.w); } });
-  const base = 118, alt = Math.max(base - (by0 - 14), (bx1 - bx0 + 30) * 0.625, 62), larg = alt * 1.6;
+  const base = 118, alt = Math.max(base - (by0 - 13), (bx1 - bx0 + 46) * 0.625, 56), larg = alt * 1.6;
   svg.setAttribute("viewBox", [(bx0 + bx1) / 2 - larg / 2, base - alt, larg, alt].map(f).join(" "));
 
-  const sombra = add("ellipse", { cy: 111.5, ry: 3.2, class: "sombra" });
-  add("line", { x1: -200, y1: 111.5, x2: 400, y2: 111.5, class: "chao" });
   (ex.props || []).forEach((p) => {
-    if (p.tipo === "parede") add("line", { x1: p.x, y1: -20, x2: p.x, y2: 111.5, class: "prop" });
-    if (p.tipo === "linha") add("line", { x1: p.x - 0.1, y1: 104, x2: p.x + 0.1, y2: 111.5, class: "linha-chao" });
-    if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 2.5, class: "prop" });
+    if (p.tipo === "parede") add("rect", { x: p.x, y: -40, width: 4, height: 151.5, class: "prop" });
+    if (p.tipo === "linha") add("line", { x1: p.x, y1: 104, x2: p.x, y2: 111.5, class: "linha-chao" });
+    if (p.tipo === "degrau") add("rect", { x: p.x, y: p.y + 3, width: p.w, height: p.h - 1.5, rx: 1.5, class: "prop" });
   });
-  // Fantasma: a posição final correta, clarinha, atrás do bonequinho (no modo erro, mostra o certo).
+  add("rect", { x: bx0 - 14, y: 110.5, width: bx1 - bx0 + 28, height: 2.6, class: "chao-pdf" });
+  // Fantasma: a posição final correta, em cinza claro, atrás da figura.
   if (ex.ritmo !== "salto" && (!ex.segure || errado)) {
-    const g = add("g", { class: "fantasma" }), J = cinematica(ex.b, quadrilDa(ex.b));
-    PARTES.forEach(([k, de, ate, l]) => {
-      const p = J[de], q = J[ate]; if (!p || !q) return;
-      if (k === "torso") add("path", { d: caminhoTronco(J, ex.b.cv || 0), "stroke-width": l }, g);
-      else add("line", { x1: f(p[0]), y1: f(p[1]), x2: f(q[0]), y2: f(q[1]), "stroke-width": l }, g);
-    });
-    add("circle", { cx: f(J.head[0]), cy: f(J.head[1]), r: 7.6 }, g);
+    const g = add("g", { class: "fantasma-pdf" }), J = cinematica(ex.b, quadrilDa(ex.b));
+    PARTES.forEach(([k]) => { const d = formaParte(k, J, ex.b); if (d) add("path", { d }, g); });
+    const c = formaCabeca(J); add("path", { d: c.pesc }, g);
+    add("ellipse", { cx: f(c.cx), cy: f(c.cy), rx: 8, ry: 6.8, transform: `rotate(${f(c.a)} ${f(c.cx)} ${f(c.cy)})` }, g);
   }
-  // Seta: o caminho da articulação que mais se move, com a ponta virando na volta.
+  // Seta vermelha: o caminho da articulação que mais se move, com a ponta virando na volta.
   let seta = null;
   if (ex.seta && ex.ritmo !== "salto" && !ex.segure) {
     const id = "seta" + ++idSeta, defs = add("defs", {});
     for (const [nome, d] of [["f", "M0 0L6 3L0 6z"], ["i", "M6 0L0 3L6 6z"]]) {
-      const m = add("marker", { id: id + nome, viewBox: "0 0 6 6", refX: 3, refY: 3, markerWidth: 3.2, markerHeight: 3.2, orient: "auto" }, defs);
-      add("path", { d, class: "seta-ponta" }, m);
+      const m = add("marker", { id: id + nome, viewBox: "0 0 6 6", refX: 3, refY: 3, markerWidth: 2.6, markerHeight: 2.6, orient: "auto" }, defs);
+      add("path", { d, class: "seta-ponta-pdf" }, m);
     }
     const A = juntas(pa, pb, hA, hB, 0)[ex.seta], M = juntas(pa, pb, hA, hB, 0.5)[ex.seta], B = juntas(pa, pb, hA, hB, 1)[ex.seta];
-    const c = [2 * M[0] - (A[0] + B[0]) / 2, 2 * M[1] - (A[1] + B[1]) / 2];
-    seta = add("path", { d: `M${f(A[0])} ${f(A[1])}Q${f(c[0])} ${f(c[1])} ${f(B[0])} ${f(B[1])}`, class: "seta" });
+    const off = 0, c = [2 * M[0] - (A[0] + B[0]) / 2, 2 * M[1] - (A[1] + B[1]) / 2];
+    const lado = (z) => [z[0] + off, z[1]];
+    seta = add("path", { d: `M${f(lado(A)[0])} ${f(A[1])}Q${f(lado(c)[0])} ${f(c[1])} ${f(lado(B)[0])} ${f(B[1])}`, class: "seta-pdf" });
     seta._ids = [`url(#${id}f)`, `url(#${id}i)`];
   }
-  const dest = ex.dest || [], els = {};
-  PARTES.forEach(([k, , , l]) => {
+  // Ordem: lado de longe (cinza), tronco e cabeça, perna de perto, braço de perto.
+  const els = {};
+  const ordem = ["upF", "foreF", "thighF", "shinF", "footF", "torso", "cab", "thighN", "shinN", "footN", "upN", "foreN"];
+  ordem.forEach((k) => {
+    if (k === "cab") { els.pesc = add("path", { class: "peca" }); els.head = add("ellipse", { rx: 8, ry: 6.8, class: "peca" }); return; }
     const longe = k !== "torso" && k.slice(-1) === "F";
-    els[k] = add(k === "torso" ? "path" : "line", { "stroke-width": l, class: "seg" + (longe ? " longe" : "") + (dest.includes(k) ? " dest" : "") });
+    els[k] = add("path", { class: "peca" + (longe ? " longe" : "") });
   });
-  els.head = add("circle", { r: 7.6, class: "cabeca" });
-  if (dest.includes("hip")) els.hipDot = add("circle", { r: 4.8, class: "quadril" });
+  els.maoF = add("circle", { r: 3.6, class: "peca longe" });
+  els.maoN = add("circle", { r: 3.6, class: "peca" });
+  // a mão de longe fica atrás do tronco
+  svg.insertBefore(els.maoF, els.torso);
+  if (seta) svg.appendChild(seta); // a seta fica por cima do corpo
   let antes = 0, indo = true;
   return (k) => {
     const P = poseEntre(pa, pb, k), J = cinematica(P, [mistura(hA[0], hB[0], k), mistura(hA[1], hB[1], k)]);
-    let x0 = 999, x1 = -999, yMax = 0;
-    PARTES.forEach(([key, de, ate]) => {
-      const e = els[key], p = J[de], q = J[ate];
-      if (!p || !q) { e.style.display = "none"; return; }
-      e.style.display = "";
-      if (key === "torso") e.setAttribute("d", caminhoTronco(J, P.cv));
-      else { e.setAttribute("x1", f(p[0])); e.setAttribute("y1", f(p[1])); e.setAttribute("x2", f(q[0])); e.setAttribute("y2", f(q[1])); }
-      for (const z of [p, q]) { x0 = Math.min(x0, z[0]); x1 = Math.max(x1, z[0]); yMax = Math.max(yMax, z[1]); }
+    PARTES.forEach(([key]) => {
+      const d = formaParte(key, J, P), e = els[key];
+      if (!d) { e.style.display = "none"; return; }
+      e.style.display = ""; e.setAttribute("d", d);
     });
-    els.head.setAttribute("cx", f(J.head[0])); els.head.setAttribute("cy", f(J.head[1]));
-    if (els.hipDot) { els.hipDot.setAttribute("cx", f(J.hip[0])); els.hipDot.setAttribute("cy", f(J.hip[1])); }
+    const c = formaCabeca(J);
+    els.pesc.setAttribute("d", c.pesc);
+    els.head.setAttribute("cx", f(c.cx)); els.head.setAttribute("cy", f(c.cy));
+    els.head.setAttribute("transform", `rotate(${f(c.a)} ${f(c.cx)} ${f(c.cy)})`);
+    for (const [m, j] of [["maoF", "handF"], ["maoN", "handN"]]) {
+      if (J[j]) { els[m].style.display = ""; els[m].setAttribute("cx", f(J[j][0])); els[m].setAttribute("cy", f(J[j][1])); }
+      else els[m].style.display = "none";
+    }
     if (seta) {
       if (k !== antes) indo = k > antes;
       antes = k;
       seta.setAttribute("marker-end", indo ? seta._ids[0] : "none");
       seta.setAttribute("marker-start", indo ? "none" : seta._ids[1]);
     }
-    const alto = Math.max(0, 108 - yMax); // distância do chão: no salto a sombra encolhe
-    sombra.setAttribute("cx", f((x0 + x1) / 2)); sombra.setAttribute("rx", f(Math.max(10, (x1 - x0) / 2 + 8 - alto * 0.6)));
-    sombra.setAttribute("opacity", Math.max(0.05, 0.2 - alto * 0.01).toFixed(2));
   };
 }
 function modoErro(i, ligar) {
